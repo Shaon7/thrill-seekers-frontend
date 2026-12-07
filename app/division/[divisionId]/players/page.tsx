@@ -37,6 +37,14 @@ type Division = {
   players: Player[];
 };
 
+type DivisionRegistration = {
+  id: number;
+  divisionId: string;
+  playerId: string;
+  createdAt: string;
+  player?: Player | null;
+};
+
 export default function AddDivisionPlayersPage() {
   const params = useParams();
   const router = useRouter();
@@ -49,6 +57,9 @@ export default function AddDivisionPlayersPage() {
 
   const [players, setPlayers] =
     useState<Player[]>([]);
+
+  const [registeredPlayers, setRegisteredPlayers] =
+    useState<DivisionRegistration[]>([]);
 
   const [savingRoster, setSavingRoster] =
     useState(false);
@@ -264,9 +275,15 @@ export default function AddDivisionPlayersPage() {
       setLoading(true);
       setError("");
 
+      const token = localStorage.getItem("access_token");
+      const adminHeaders: HeadersInit = token
+        ? { Authorization: `Bearer ${token}` }
+        : {};
+
       const [
         divisionResponse,
         playersResponse,
+        registrationsResponse,
       ] = await Promise.all([
         fetch(
           `https://thrill-seekers-backend-production.up.railway.app/divisions/${divisionId}`
@@ -274,6 +291,14 @@ export default function AddDivisionPlayersPage() {
 
         fetch(
           "https://thrill-seekers-backend-production.up.railway.app/player"
+        ),
+
+        fetch(
+          `https://thrill-seekers-backend-production.up.railway.app/divisions/${divisionId}/registrations`,
+          {
+            headers: adminHeaders,
+            cache: "no-store",
+          }
         ),
       ]);
 
@@ -292,6 +317,18 @@ export default function AddDivisionPlayersPage() {
           await playersResponse.json();
       } catch {
         playersData = [];
+      }
+
+      let registrationData: any[] = [];
+      if (registrationsResponse.ok) {
+        try {
+          const parsedRegistrations = await registrationsResponse.json();
+          registrationData = Array.isArray(parsedRegistrations)
+            ? parsedRegistrations
+            : [];
+        } catch {
+          registrationData = [];
+        }
       }
 
       if (!divisionResponse.ok) {
@@ -330,6 +367,8 @@ export default function AddDivisionPlayersPage() {
       setPlayers(
         playersData
       );
+
+      setRegisteredPlayers(registrationData);
 
       /*
        * Remember which players were already
@@ -870,6 +909,89 @@ export default function AddDivisionPlayersPage() {
 
             </div>
 
+          </section>
+        )}
+
+        {/* PARTICIPATION AGREEMENTS */}
+
+        {!loading && division && (
+          <section className="mb-6 overflow-hidden rounded-3xl border border-cyan-400/15 bg-zinc-900/60 shadow-xl">
+            <div className="border-b border-white/10 p-5 sm:p-6">
+              <h2 className="text-xl font-bold">Players Who Registered</h2>
+              <p className="mt-1 text-sm text-zinc-500">
+                These players have agreed to participate. They are not added to the division automatically.
+              </p>
+              <p className="mt-2 text-xs font-semibold text-cyan-300">
+                {registeredPlayers.length} registration{registeredPlayers.length === 1 ? "" : "s"}
+              </p>
+            </div>
+
+            {registeredPlayers.length === 0 ? (
+              <div className="p-8 text-center">
+                <Users size={25} className="mx-auto text-zinc-600" />
+                <p className="mt-3 text-sm text-zinc-400">
+                  No players have registered for this division yet.
+                </p>
+              </div>
+            ) : (
+              <div className="divide-y divide-white/5">
+                {registeredPlayers.map((registration) => {
+                  const registeredPlayer =
+                    registration.player ||
+                    players.find((item) => item.playerId === registration.playerId);
+
+                  const isAdded = addedPlayerIds.has(registration.playerId);
+                  const isInSavedRoster = initialPlayerIds.has(registration.playerId);
+
+                  return (
+                    <div
+                      key={registration.id}
+                      className="flex items-center justify-between gap-3 p-4 sm:px-6"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-400/10 text-sm font-bold text-cyan-300">
+                          {registeredPlayer?.name?.charAt(0)?.toUpperCase() || "?"}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-white">
+                            {registeredPlayer?.name || "Unknown Player"}
+                          </p>
+                          <p className="mt-0.5 text-xs text-zinc-500">
+                            {registration.playerId}
+                          </p>
+                        </div>
+                      </div>
+
+                      {isInSavedRoster ? (
+                        <span className="shrink-0 rounded-full border border-green-400/20 bg-green-400/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-green-400">
+                          In Division
+                        </span>
+                      ) : isAdded ? (
+                        <span className="shrink-0 rounded-full border border-cyan-400/20 bg-cyan-400/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-cyan-300">
+                          Selected
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleAddPlayer(registration.playerId)}
+                          disabled={isFull}
+                          className="shrink-0 rounded-xl bg-yellow-400 px-3 py-2 text-xs font-bold text-black transition hover:bg-yellow-300 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          Add to Division
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            <div className="border-t border-white/10 px-5 py-3 sm:px-6">
+              <p className="text-xs text-zinc-500">
+                Use “Add to Division” to select a player, then click Done below to save the roster.
+                Registering alone does not add a player.
+              </p>
+            </div>
           </section>
         )}
 
