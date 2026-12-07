@@ -79,6 +79,10 @@ export default function DivisionsPage() {
     useState(false);
   const [loggedInPlayerId, setLoggedInPlayerId] =
     useState<string>("");
+  const [registeredDivisionIds, setRegisteredDivisionIds] =
+    useState<Set<string>>(new Set());
+  const [registeringDivisionId, setRegisteringDivisionId] =
+    useState<string | null>(null);
 
   // Create Division
   const [showCreate, setShowCreate] =
@@ -123,6 +127,44 @@ export default function DivisionsPage() {
         );
       } catch {
         setLoggedInPlayerId("");
+      }
+    }
+
+    if (storedPlayer) {
+      try {
+        const loggedInPlayer: Player = JSON.parse(storedPlayer);
+        const token = localStorage.getItem("access_token");
+
+        if (token && loggedInPlayer?.playerId) {
+          fetch(
+            "https://thrill-seekers-backend-production.up.railway.app/divisions/registrations/me",
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+              cache: "no-store",
+            },
+          )
+            .then(async (response) => {
+              if (!response.ok) return [];
+              const data = await response.json();
+              return Array.isArray(data) ? data : [];
+            })
+            .then((registrations) => {
+              setRegisteredDivisionIds(
+                new Set(
+                  registrations.map(
+                    (item: { divisionId: string }) => item.divisionId,
+                  ),
+                ),
+              );
+            })
+            .catch((error) => {
+              console.error("Failed to load division registrations:", error);
+            });
+        }
+      } catch {
+        // Invalid local player data; registration is not available.
       }
     }
 
@@ -273,6 +315,79 @@ export default function DivisionsPage() {
       player?.name ||
       "Unknown Player"
     );
+  };
+
+  // ==================================================
+  // REGISTER FOR DIVISION
+  // This records the player's agreement only.
+  // It does NOT add the player to the division roster.
+  // ==================================================
+
+  const handleRegisterForDivision = async (division: Division) => {
+    if (!loggedInPlayerId) {
+      router.push("/login");
+      return;
+    }
+
+    if (registeredDivisionIds.has(division.divisionId)) {
+      return;
+    }
+
+    const alreadyAdded = (division.players || []).some(
+      (player) => player.playerId === loggedInPlayerId,
+    );
+
+    if (alreadyAdded) {
+      return;
+    }
+
+    const token = localStorage.getItem("access_token");
+    if (!token) {
+      router.push("/login");
+      return;
+    }
+
+    try {
+      setRegisteringDivisionId(division.divisionId);
+
+      const response = await fetch(
+        `https://thrill-seekers-backend-production.up.railway.app/divisions/${division.divisionId}/register`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(
+          Array.isArray(data?.message)
+            ? data.message.join(", ")
+            : data?.message || "Unable to register for this division.",
+        );
+      }
+
+      setRegisteredDivisionIds((current) => {
+        const next = new Set(current);
+        next.add(division.divisionId);
+        return next;
+      });
+
+      alert(data?.message || "Your agreement to participate has been recorded.");
+    } catch (error) {
+      console.error("Division registration error:", error);
+      alert(
+        error instanceof Error
+          ? error.message
+          : "Unable to register for this division.",
+      );
+    } finally {
+      setRegisteringDivisionId(null);
+    }
   };
 
   // ==================================================
@@ -1247,10 +1362,10 @@ const downloadDivisionPlayersPDF = (division: Division) => {
                               <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                 <div>
                                   <h3 className="text-lg font-bold">
-                                    Temporary Player List
+                                    Division Roster
                                   </h3>
                                   <p className="mt-1 text-xs text-zinc-500">
-                                    {division.players?.length || 0} players selected · League not started
+                                    {division.players?.length || 0} players added by admin · League not started
                                   </p>
                                 </div>
 
@@ -1264,6 +1379,31 @@ const downloadDivisionPlayersPDF = (division: Division) => {
                                     <Download size={15} />
                                     Download Players
                                   </button>
+
+                                  {!isSuperAdmin && loggedInPlayerId && (
+                                    <button
+                                      type="button"
+                                      onClick={() => void handleRegisterForDivision(division)}
+                                      disabled={
+                                        registeringDivisionId === division.divisionId ||
+                                        registeredDivisionIds.has(division.divisionId) ||
+                                        division.players?.some(
+                                          (player) => player.playerId === loggedInPlayerId,
+                                        )
+                                      }
+                                      className="flex items-center justify-center gap-2 rounded-xl border border-cyan-400/20 bg-cyan-400/10 px-4 py-2.5 text-sm font-semibold text-cyan-300 transition hover:bg-cyan-400/20 disabled:cursor-not-allowed disabled:opacity-60"
+                                    >
+                                      {registeringDivisionId === division.divisionId
+                                        ? "Registering..."
+                                        : division.players?.some(
+                                            (player) => player.playerId === loggedInPlayerId,
+                                          )
+                                        ? "Already Added"
+                                        : registeredDivisionIds.has(division.divisionId)
+                                        ? "Registered"
+                                        : "Register for Division"}
+                                    </button>
+                                  )}
 
                                   {isSuperAdmin && (
                                     <button
