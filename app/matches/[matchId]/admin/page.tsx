@@ -78,7 +78,7 @@ export default function AssignAdminPage() {
         adminsResponse,
       ] = await Promise.all([
         fetch(
-          `https://thrill-seekers-backend-production.up.railway.app/matches/${matchId}`,
+          `https://thrill-seekers-backend-production.up.railway.app/matches/admin/${matchId}`,
           {
             headers: {
               Authorization:
