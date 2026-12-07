@@ -164,7 +164,7 @@ export default function MatchManagementPage() {
       };
 
       const [matchesResponse, playersResponse] = await Promise.all([
-        fetch(`${API_URL}/matches`, {
+        fetch(`${API_URL}/matches/admin/all`, {
           method: "GET",
           headers,
           cache: "no-store",
