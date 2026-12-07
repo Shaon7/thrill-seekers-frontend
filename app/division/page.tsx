@@ -108,32 +108,17 @@ export default function DivisionsPage() {
 
   useEffect(() => {
     const userType =
-      localStorage.getItem("userType");
-    if (
-      userType?.toLowerCase() ===
-      "superadmin"
-    ) {
-      setIsSuperAdmin(true);
-    }
+      localStorage.getItem("userType")?.toLowerCase() || "";
 
-    const storedPlayer =
-      localStorage.getItem("player");
-    if (storedPlayer) {
-      try {
-        const loggedInPlayer: Player =
-          JSON.parse(storedPlayer);
-        setLoggedInPlayerId(
-          loggedInPlayer?.playerId || ""
-        );
-      } catch {
-        setLoggedInPlayerId("");
-      }
-    }
+    setIsSuperAdmin(userType === "superadmin");
+
+    const storedPlayer = localStorage.getItem("player");
+    const token = localStorage.getItem("access_token");
 
     if (storedPlayer) {
       try {
         const loggedInPlayer: Player = JSON.parse(storedPlayer);
-        const token = localStorage.getItem("access_token");
+        setLoggedInPlayerId(loggedInPlayer?.playerId || "");
 
         if (token && loggedInPlayer?.playerId) {
           fetch(
@@ -164,7 +149,7 @@ export default function DivisionsPage() {
             });
         }
       } catch {
-        // Invalid local player data; registration is not available.
+        setLoggedInPlayerId("");
       }
     }
 
