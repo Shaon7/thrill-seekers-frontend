@@ -84,6 +84,7 @@ type Match = {
   round: number;
   deadline: string;
   status: MatchStatus;
+  isPublished?: boolean;
   createdAt?: string;
   updatedAt?: string;
 };
@@ -131,6 +132,9 @@ export default function MatchesPage() {
 
   const [savingTime, setSavingTime] =
     useState(false);
+
+  const [publishingRound, setPublishingRound] =
+    useState<number | null>(null);
 
   // =====================================================
   // LOAD USER + DATA
@@ -220,9 +224,29 @@ export default function MatchesPage() {
       const divisionData: Division =
         await divisionResponse.json();
 
+      const requestUserType =
+        localStorage.getItem("userType")?.toLowerCase() || "";
+      let requestPlayer: Player | null = null;
+
+      try {
+        requestPlayer = JSON.parse(
+          localStorage.getItem("player") || "null",
+        );
+      } catch {
+        requestPlayer = null;
+      }
+
+      const canViewUnpublished =
+        requestUserType === "superadmin" ||
+        (requestUserType === "player" && requestPlayer?.isAdmin === true);
+
+      const matchesEndpoint = canViewUnpublished
+        ? "admin/competition"
+        : "competition";
+
       const matchesResponse =
         await fetch(
-          `https://thrill-seekers-backend-production.up.railway.app/matches/competition/${divisionData.competitionId}`,
+          `https://thrill-seekers-backend-production.up.railway.app/matches/${matchesEndpoint}/${divisionData.competitionId}`,
           {
             method: "GET",
 
@@ -306,6 +330,65 @@ export default function MatchesPage() {
   };
 
   // =====================================================
+  // PUBLISH ONE ROUND
+  // Publishing makes every match in this round visible to players.
+  // =====================================================
+
+  const handlePublishRound = async (round: number) => {
+    if (!isSuperAdmin || !division || publishingRound !== null) {
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Publish Round ${round}? All matches in this round will become visible to players.`,
+    );
+
+    if (!confirmed) return;
+
+    const token = localStorage.getItem("access_token");
+    if (!token) {
+      router.push("/login");
+      return;
+    }
+
+    try {
+      setPublishingRound(round);
+      setError("");
+
+      const response = await fetch(
+        `https://thrill-seekers-backend-production.up.railway.app/matches/competition/${division.competitionId}/round/${round}/publish`,
+        {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(
+          Array.isArray(data?.message)
+            ? data.message.join(", ")
+            : data?.message || "Failed to publish this round.",
+        );
+      }
+
+      await loadData();
+    } catch (error) {
+      console.error("Publish round error:", error);
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Failed to publish this round.",
+      );
+    } finally {
+      setPublishingRound(null);
+    }
+  };
+
+  // =====================================================
   // GROUP MATCHES BY ROUND
   // =====================================================
 
@@ -342,6 +425,10 @@ export default function MatchesPage() {
 
   const isSuperAdmin =
     userType === "superadmin";
+
+  const canManageFixtures =
+    isSuperAdmin ||
+    (userType === "player" && storedPlayer?.isAdmin === true);
 
   const currentPlayerId =
     storedPlayer?.playerId;
@@ -991,6 +1078,10 @@ export default function MatchesPage() {
                           "COMPLETED",
                       );
 
+                    const isRoundPublished = roundMatches.every(
+                      (match) => match.isPublished !== false,
+                    );
+
                     const completedCount = roundMatches.filter(
                       (m) => m.status === "COMPLETED"
                     ).length;
@@ -1051,6 +1142,18 @@ export default function MatchesPage() {
                                       {round}
                                     </h3>
 
+                                    {canManageFixtures && (
+                                      <span
+                                        className={
+                                          isRoundPublished
+                                            ? "rounded-full border border-green-400/20 bg-green-400/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-green-400"
+                                            : "rounded-full border border-orange-400/20 bg-orange-400/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-orange-300"
+                                        }
+                                      >
+                                        {isRoundPublished ? "Published" : "Hidden from players"}
+                                      </span>
+                                    )}
+
                                     {roundCompleted && (
                                       <span className="rounded-full border border-green-400/20 bg-green-400/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-green-400">
                                         Completed
@@ -1070,6 +1173,20 @@ export default function MatchesPage() {
                               </div>
 
                               <div className="flex shrink-0 items-center gap-2">
+
+                                {isSuperAdmin && !isRoundPublished && (
+                                  <button
+                                    type="button"
+                                    onClick={(event) => {
+                                      event.stopPropagation();
+                                      void handlePublishRound(round);
+                                    }}
+                                    disabled={publishingRound === round}
+                                    className="flex items-center gap-2 rounded-xl border border-green-400/20 bg-green-400/10 px-3 py-2 text-xs font-bold text-green-300 transition hover:bg-green-400/20 disabled:cursor-not-allowed disabled:opacity-50"
+                                  >
+                                    {publishingRound === round ? "Publishing..." : "Publish Round"}
+                                  </button>
+                                )}
 
                                 <button
                                   type="button"
@@ -1172,7 +1289,7 @@ export default function MatchesPage() {
                                       canSubmitResult={
                                         canSubmitMatch(
                                           match,
-                                        )
+                                        ) && match.isPublished !== false
                                       }
                                       isSuperAdmin={
                                         isSuperAdmin
