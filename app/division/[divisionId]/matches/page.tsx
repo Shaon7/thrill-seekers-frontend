@@ -1031,9 +1031,9 @@ export default function MatchesPage() {
               </h2>
 
               <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-zinc-500">
-                Matches have not been
-                generated for this
-                division yet.
+                {canManageFixtures
+                  ? "Matches have not been generated for this division yet."
+                  : "Fixtures will appear here when the Super Admin publishes the first round. The point table remains available on the Divisions page."}
               </p>
 
             </section>
