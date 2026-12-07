@@ -196,7 +196,7 @@ export default function RoundDeadlinesPage() {
         setDeadlineInputs({});
 
         const response = await fetch(
-          `${API_URL}/matches/competition/${encodeURIComponent(selectedDivision.competitionId)}`,
+          `${API_URL}/matches/admin/competition/${encodeURIComponent(selectedDivision.competitionId)}`,
           { headers: { Authorization: `Bearer ${token}` } },
         );
 

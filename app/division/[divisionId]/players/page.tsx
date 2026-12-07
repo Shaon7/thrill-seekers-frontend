@@ -37,6 +37,7 @@ type Division = {
   players: Player[];
 };
 
+
 export default function AddDivisionPlayersPage() {
   const params = useParams();
   const router = useRouter();
@@ -49,6 +50,7 @@ export default function AddDivisionPlayersPage() {
 
   const [players, setPlayers] =
     useState<Player[]>([]);
+
 
   const [savingRoster, setSavingRoster] =
     useState(false);
@@ -264,6 +266,7 @@ export default function AddDivisionPlayersPage() {
       setLoading(true);
       setError("");
 
+
       const [
         divisionResponse,
         playersResponse,
@@ -275,6 +278,7 @@ export default function AddDivisionPlayersPage() {
         fetch(
           "https://thrill-seekers-backend-production.up.railway.app/player"
         ),
+
       ]);
 
       let divisionData: any = {};
@@ -293,6 +297,7 @@ export default function AddDivisionPlayersPage() {
       } catch {
         playersData = [];
       }
+
 
       if (!divisionResponse.ok) {
         throw new Error(
@@ -330,6 +335,7 @@ export default function AddDivisionPlayersPage() {
       setPlayers(
         playersData
       );
+
 
       /*
        * Remember which players were already

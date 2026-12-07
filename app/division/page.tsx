@@ -79,6 +79,10 @@ export default function DivisionsPage() {
     useState(false);
   const [loggedInPlayerId, setLoggedInPlayerId] =
     useState<string>("");
+  const [hasRegisteredForLeague, setHasRegisteredForLeague] =
+    useState(false);
+  const [registeringForLeague, setRegisteringForLeague] =
+    useState(false);
 
   // Create Division
   const [showCreate, setShowCreate] =
@@ -104,23 +108,39 @@ export default function DivisionsPage() {
 
   useEffect(() => {
     const userType =
-      localStorage.getItem("userType");
-    if (
-      userType?.toLowerCase() ===
-      "superadmin"
-    ) {
-      setIsSuperAdmin(true);
-    }
+      localStorage.getItem("userType")?.toLowerCase() || "";
 
-    const storedPlayer =
-      localStorage.getItem("player");
+    setIsSuperAdmin(userType === "superadmin");
+
+    const storedPlayer = localStorage.getItem("player");
+    const token = localStorage.getItem("access_token");
+
     if (storedPlayer) {
       try {
-        const loggedInPlayer: Player =
-          JSON.parse(storedPlayer);
-        setLoggedInPlayerId(
-          loggedInPlayer?.playerId || ""
-        );
+        const loggedInPlayer: Player = JSON.parse(storedPlayer);
+        setLoggedInPlayerId(loggedInPlayer?.playerId || "");
+
+        if (token && loggedInPlayer?.playerId) {
+          fetch(
+            "https://thrill-seekers-backend-production.up.railway.app/league-registrations/me",
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+              cache: "no-store",
+            },
+          )
+            .then(async (response) => {
+              if (!response.ok) return null;
+              return response.json();
+            })
+            .then((registration) => {
+              setHasRegisteredForLeague(Boolean(registration?.id));
+            })
+            .catch((error) => {
+              console.error("Failed to load league registration:", error);
+            });
+        }
       } catch {
         setLoggedInPlayerId("");
       }
@@ -273,6 +293,66 @@ export default function DivisionsPage() {
       player?.name ||
       "Unknown Player"
     );
+  };
+
+  // ==================================================
+  // REGISTER INTEREST IN THE UPCOMING LEAGUE
+  // This registration is global and is not attached to a division.
+  // It does not add the player to any division roster.
+  // ==================================================
+
+  const handleRegisterForLeague = async () => {
+    if (!loggedInPlayerId) {
+      router.push("/login");
+      return;
+    }
+
+    if (hasRegisteredForLeague || registeringForLeague) {
+      return;
+    }
+
+    const token = localStorage.getItem("access_token");
+    if (!token) {
+      router.push("/login");
+      return;
+    }
+
+    try {
+      setRegisteringForLeague(true);
+
+      const response = await fetch(
+        "https://thrill-seekers-backend-production.up.railway.app/league-registrations",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(
+          Array.isArray(data?.message)
+            ? data.message.join(", ")
+            : data?.message || "Unable to register your interest.",
+        );
+      }
+
+      setHasRegisteredForLeague(true);
+      alert(data?.message || "Your interest in participating has been recorded.");
+    } catch (error) {
+      console.error("League registration error:", error);
+      alert(
+        error instanceof Error
+          ? error.message
+          : "Unable to register your interest.",
+      );
+    } finally {
+      setRegisteringForLeague(false);
+    }
   };
 
   // ==================================================
@@ -930,17 +1010,43 @@ const downloadDivisionPlayersPDF = (division: Division) => {
               </p>
             </div>
 
-            {isSuperAdmin && (
-              <button
-                onClick={() =>
-                  setShowCreate(true)
-                }
-                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-yellow-400 px-5 py-3.5 font-bold text-black transition hover:bg-yellow-300 active:scale-[0.98] sm:w-auto"
-              >
-                <Plus size={19} />
-                Create Division
-              </button>
-            )}
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+              {!isSuperAdmin && loggedInPlayerId && (
+                <button
+                  type="button"
+                  onClick={() => void handleRegisterForLeague()}
+                  disabled={hasRegisteredForLeague || registeringForLeague}
+                  className="flex w-full items-center justify-center gap-2 rounded-2xl border border-cyan-400/20 bg-cyan-400/10 px-5 py-3.5 font-bold text-cyan-300 transition hover:bg-cyan-400/20 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                >
+                  {registeringForLeague
+                    ? "Registering..."
+                    : hasRegisteredForLeague
+                    ? "Registered for Upcoming League"
+                    : "Register for Upcoming League"}
+                </button>
+              )}
+
+              {isSuperAdmin && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => router.push("/superadmin/league-registrations")}
+                    className="flex w-full items-center justify-center gap-2 rounded-2xl border border-cyan-400/20 bg-cyan-400/10 px-5 py-3.5 font-bold text-cyan-300 transition hover:bg-cyan-400/20 sm:w-auto"
+                  >
+                    <Users size={18} />
+                    View Registrations
+                  </button>
+
+                  <button
+                    onClick={() => setShowCreate(true)}
+                    className="flex w-full items-center justify-center gap-2 rounded-2xl bg-yellow-400 px-5 py-3.5 font-bold text-black transition hover:bg-yellow-300 active:scale-[0.98] sm:w-auto"
+                  >
+                    <Plus size={19} />
+                    Create Division
+                  </button>
+                </>
+              )}
+            </div>
           </div>
         </section>
 
@@ -1247,10 +1353,10 @@ const downloadDivisionPlayersPDF = (division: Division) => {
                               <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                 <div>
                                   <h3 className="text-lg font-bold">
-                                    Temporary Player List
+                                    Division Roster
                                   </h3>
                                   <p className="mt-1 text-xs text-zinc-500">
-                                    {division.players?.length || 0} players selected · League not started
+                                    {division.players?.length || 0} players added by admin · League not started
                                   </p>
                                 </div>
 
