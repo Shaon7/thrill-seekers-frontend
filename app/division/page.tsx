@@ -131,9 +131,18 @@ export default function DivisionsPage() {
             },
           )
             .then(async (response) => {
-              if (!response.ok) return null;
-              return response.json();
-            })
+  const responseText = await response.text();
+
+  if (!response.ok || !responseText.trim()) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(responseText);
+  } catch {
+    return null;
+  }
+})
             .then((registration) => {
               setHasRegisteredForLeague(Boolean(registration?.id));
             })
@@ -1012,18 +1021,18 @@ const downloadDivisionPlayersPDF = (division: Division) => {
 
             <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
               {!isSuperAdmin && loggedInPlayerId && (
-                <button
-                  type="button"
-                  onClick={() => void handleRegisterForLeague()}
-                  disabled={hasRegisteredForLeague || registeringForLeague}
-                  className="flex w-full items-center justify-center gap-2 rounded-2xl border border-cyan-400/20 bg-cyan-400/10 px-5 py-3.5 font-bold text-cyan-300 transition hover:bg-cyan-400/20 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
-                >
-                  {registeringForLeague
-                    ? "Registering..."
-                    : hasRegisteredForLeague
-                    ? "Registered for Upcoming League"
-                    : "Register for Upcoming League"}
-                </button>
+               <button
+  type="button"
+  onClick={() => void handleRegisterForLeague()}
+  disabled={hasRegisteredForLeague || registeringForLeague}
+  className="hidden flex w-full items-center justify-center gap-2 rounded-2xl border border-cyan-400/20 bg-cyan-400/10 px-5 py-3.5 font-bold text-cyan-300 transition hover:bg-cyan-400/20 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+>
+  {registeringForLeague
+    ? "Registering..."
+    : hasRegisteredForLeague
+    ? "Registered for Upcoming League"
+    : "Register for Upcoming League"}
+</button>
               )}
 
               {isSuperAdmin && (

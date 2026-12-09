@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import StatCard from "../components/StatCard";
 import DivisionCard from "../components/DivisionCard";
 import RecentMatches from "../components/RecentMatches";
+import LeagueRegistrationSection from "../components/LeagueRegistrationSection";
 
 import {
   usePathname,
@@ -711,29 +712,11 @@ export default function Home() {
         {/* UPCOMING MATCHES */}
         {/* ================================================= */}
 
-        <section className="mb-4 sm:mb-5">
-          <button
-            onClick={() =>
-              router.push(
-                  `/player/${player?.playerId}/matches`
-              )
-            }
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-yellow-400/20 bg-yellow-400/10 px-4 py-3 text-sm font-bold text-yellow-400 transition hover:bg-yellow-400/20 sm:w-auto sm:px-5"
-          >
-            <CalendarDays
-              size={17}
-            />
-
-            <span>
-              View Upcoming Matches
-            </span>
-
-            <span className="text-yellow-400/60">
-              →
-            </span>
-          </button>
-        </section>
-
+        {/* UPCOMING LEAGUE REGISTRATION */}
+{/* ================================================= */}
+          {/* UPCOMING LEAGUE REGISTRATION */}
+{/* ================================================= */}
+<LeagueRegistrationSection />
         {/* ================================================= */}
         {/* TOURNAMENT */}
         {/* ================================================= */}
