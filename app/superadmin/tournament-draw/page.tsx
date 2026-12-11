@@ -237,7 +237,7 @@ export default function TournamentDrawPage() {
                       const entry = (groups.find(item => item.group === currentGroup)?.players || []).find(item => item.pot === pot);
                       const player = entry ? players.find(item => item.playerId === entry.playerId) : null;
                       return <div key={pot} className="min-w-0 rounded-xl border border-white/5 bg-white/[.06] px-3 py-3">
-                        <span className="mr-1 mr-1 text-xs font-black text-amber-300">P{pot}</span>
+                        <span className="mr-1 text-xs font-black text-amber-300">P{pot}</span>
                         <span className="truncate text-sm font-semibold text-slate-100">{entry ? (player?.name || entry.playerId) : "Waiting"}</span>
                       </div>;
                     })}
