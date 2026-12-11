@@ -109,6 +109,7 @@ export default function Navbar() {
   const navItems = [
     "Home",
     "Tournaments",
+    "Tournament Groups",
     "Divisions",
     "Players",
     "Matches",
@@ -559,6 +560,8 @@ export default function Navbar() {
 
     Tournaments: "/tournaments",
 
+    "Tournament Groups": "/tournament-groups",
+
     Divisions: "/division",
 
     Players:
@@ -606,6 +609,10 @@ export default function Navbar() {
         pathname === "/division" ||
         pathname.startsWith("/division/")
       );
+    }
+
+    if (item === "Tournament Groups") {
+      return pathname === "/tournament-groups";
     }
 
     // Tournaments and nested tournament pages
