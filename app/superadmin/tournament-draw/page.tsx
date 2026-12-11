@@ -172,7 +172,7 @@ export default function TournamentDrawPage() {
                 </> : <>
                   <Dices className="mx-auto mb-3 text-amber-300" size={36}/>
                   <p className="text-xl font-black text-slate-200 sm:text-2xl">THE DRAW IS READY</p>
-                  <p className="mt-2 text-sm text-slate-500">Press Draw Next Player to reveal the first name.</p>
+                  <p className="mt-2 text-sm text-slate-500">Press Start Draw to reveal the first name.</p>
                 </>}
               </div>
               <div className="relative flex flex-wrap items-center gap-3">
@@ -189,8 +189,8 @@ export default function TournamentDrawPage() {
               <div className="space-y-3">
                 {POT_KEYS.map(key => {
                   const isCurrent = !finalized && drawnCount < 28 && key === String(currentPot);
-                  const groupStartOrder = Math.floor(drawnCount / 4) * 4;
-                  const isComplete = drawnCount === 28 || drawnCount > groupStartOrder + (Number(key) - 1);
+                  const completedSelectionsFromPot = history.filter(entry => entry.pot === Number(key)).length;
+                  const isComplete = completedSelectionsFromPot >= 7;
                   return <div key={key} className={`flex items-center gap-3 rounded-xl border px-3 py-3 ${isCurrent ? "border-amber-300/60 bg-amber-300/10 shadow-[0_0_25px_rgba(251,191,36,.08)]" : "border-white/5 bg-black/20 opacity-70"}`}>
                     <div className={`flex h-9 w-9 items-center justify-center rounded-lg font-black ${isCurrent ? "bg-amber-300 text-slate-950" : "bg-white/5 text-slate-400"}`}>{key}</div>
                     <div className="min-w-0 flex-1"><p className={`font-bold ${isCurrent ? "text-amber-200" : "text-slate-300"}`}>POT {key}</p><p className="text-[11px] text-slate-500">{pots[key].length} / 7 assigned</p></div>
@@ -201,6 +201,49 @@ export default function TournamentDrawPage() {
               <div className="mt-5 h-2 overflow-hidden rounded-full bg-white/5"><div className="h-full rounded-full bg-gradient-to-r from-amber-400 to-yellow-200 transition-all duration-500" style={{ width: `${(drawnCount / 28) * 100}%` }}/></div>
               <p className="mt-2 text-right text-xs tabular-nums text-slate-500">{Math.round((drawnCount / 28) * 100)}% completed</p>
               <p className="mt-4 rounded-xl border border-white/5 bg-black/20 p-3 text-xs leading-5 text-slate-500">Order: Group A (Pot 1 → 4), then Group B (Pot 1 → 4), continuing through Group G.</p>
+              <div className="mt-5 border-t border-white/10 pt-4">
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-black tracking-wide text-slate-200">PLAYERS STILL IN POT {currentPot}</h3>
+                  <span className="rounded-full bg-amber-300/10 px-2 py-1 text-[10px] font-bold text-amber-200">
+                    {Math.max(0, (savedPots[String(currentPot)] || []).length - history.filter(entry => entry.pot === currentPot).length)} REMAINING
+                  </span>
+                </div>
+                <div className="grid max-h-48 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2">
+                  {(savedPots[String(currentPot)] || [])
+                    .filter(playerId => !history.some(entry => entry.playerId === playerId))
+                    .map(playerId => {
+                      const player = players.find(item => item.playerId === playerId);
+                      return <div key={playerId} className="flex min-w-0 items-center gap-2 rounded-lg border border-white/5 bg-black/20 px-3 py-2">
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
+                        <span className="truncate text-xs font-semibold text-slate-300">{player?.name || playerId}</span>
+                      </div>;
+                    })}
+                  {(savedPots[String(currentPot)] || []).filter(playerId => !history.some(entry => entry.playerId === playerId)).length === 0 &&
+                    <p className="col-span-full py-3 text-xs text-slate-500">No players remaining in this pot.</p>}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="mb-7">
+            <div className="mb-4 flex items-end justify-between gap-3"><div><p className="text-[10px] font-black tracking-[.2em] text-amber-300">LIVE GROUP BOARD</p><h2 className="mt-1 text-2xl font-black">Tournament Groups</h2></div><span className="text-xs text-slate-500">7 groups · 4 players each</span></div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {GROUP_KEYS.map(groupName => {
+                const group = groups.find(item => item.group === groupName);
+                const entries = group?.players || [];
+                const isActive = groupName === currentGroup && drawnCount < 28;
+                return <div key={groupName} className={`min-h-[190px] rounded-2xl border p-4 transition ${isActive ? "border-amber-300/50 bg-amber-300/[.06] shadow-[0_0_25px_rgba(251,191,36,.06)]" : "border-white/10 bg-[#101827]/80"}`}>
+                  <div className="mb-3 flex items-center justify-between"><h3 className="text-xl font-black text-amber-300">GROUP {groupName}</h3>{isActive ? <span className="rounded-full bg-amber-300/10 px-2 py-1 text-[9px] font-black tracking-widest text-amber-200">ACTIVE</span> : <span className="text-xs text-slate-600">{entries.length}/4</span>}</div>
+                  {[1, 2, 3, 4].map(pot => {
+                    const entry = entries.find(item => item.pot === pot);
+                    const player = entry ? players.find(item => item.playerId === entry.playerId) : null;
+                    return <div key={pot} className="flex items-center gap-2 border-t border-white/5 py-2">
+                      <span className="w-8 text-[10px] font-black text-slate-600">P{pot}</span>
+                      {entry ? <span className="truncate text-xs font-semibold text-slate-200">{player?.name || entry.playerId}</span> : <span className="text-xs text-slate-700">Awaiting selection</span>}
+                    </div>;
+                  })}
+                </div>;
+              })}
             </div>
           </section>
 
@@ -238,28 +281,6 @@ export default function TournamentDrawPage() {
               {filteredPlayers.length === 0 && <p className="p-5 text-sm text-slate-500">No matching players.</p>}
             </div>
             {drawnCount > 0 && <p className="mt-3 text-xs text-amber-200/70">Pot assignments are locked because the draw has started.</p>}
-          </section>
-
-          <section className="mb-7">
-            <div className="mb-4 flex items-end justify-between gap-3"><div><p className="text-[10px] font-black tracking-[.2em] text-amber-300">LIVE GROUP BOARD</p><h2 className="mt-1 text-2xl font-black">Tournament Groups</h2></div><span className="text-xs text-slate-500">7 groups · 4 players each</span></div>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {GROUP_KEYS.map(groupName => {
-                const group = groups.find(item => item.group === groupName);
-                const entries = group?.players || [];
-                const isActive = groupName === currentGroup && drawnCount < 28;
-                return <div key={groupName} className={`min-h-[190px] rounded-2xl border p-4 transition ${isActive ? "border-amber-300/50 bg-amber-300/[.06] shadow-[0_0_25px_rgba(251,191,36,.06)]" : "border-white/10 bg-[#101827]/80"}`}>
-                  <div className="mb-3 flex items-center justify-between"><h3 className="text-xl font-black text-amber-300">GROUP {groupName}</h3>{isActive ? <span className="rounded-full bg-amber-300/10 px-2 py-1 text-[9px] font-black tracking-widest text-amber-200">ACTIVE</span> : <span className="text-xs text-slate-600">{entries.length}/4</span>}</div>
-                  {[1, 2, 3, 4].map(pot => {
-                    const entry = entries.find(item => item.pot === pot);
-                    const player = entry ? players.find(item => item.playerId === entry.playerId) : null;
-                    return <div key={pot} className="flex items-center gap-2 border-t border-white/5 py-2">
-                      <span className="w-8 text-[10px] font-black text-slate-600">P{pot}</span>
-                      {entry ? <span className="truncate text-xs font-semibold text-slate-200">{player?.name || entry.playerId}</span> : <span className="text-xs text-slate-700">Awaiting selection</span>}
-                    </div>;
-                  })}
-                </div>;
-              })}
-            </div>
           </section>
 
           <section className="rounded-3xl border border-white/10 bg-[#101827]/90 p-5 sm:p-6">
