@@ -189,11 +189,12 @@ export default function TournamentDrawPage() {
               <div className="space-y-3">
                 {POT_KEYS.map(key => {
                   const isCurrent = !finalized && drawnCount < 28 && key === String(currentPot);
-                  const isComplete = drawnCount >= Number(key) && false;
+                  const groupStartOrder = Math.floor(drawnCount / 4) * 4;
+                  const isComplete = drawnCount === 28 || drawnCount > groupStartOrder + (Number(key) - 1);
                   return <div key={key} className={`flex items-center gap-3 rounded-xl border px-3 py-3 ${isCurrent ? "border-amber-300/60 bg-amber-300/10 shadow-[0_0_25px_rgba(251,191,36,.08)]" : "border-white/5 bg-black/20 opacity-70"}`}>
                     <div className={`flex h-9 w-9 items-center justify-center rounded-lg font-black ${isCurrent ? "bg-amber-300 text-slate-950" : "bg-white/5 text-slate-400"}`}>{key}</div>
                     <div className="min-w-0 flex-1"><p className={`font-bold ${isCurrent ? "text-amber-200" : "text-slate-300"}`}>POT {key}</p><p className="text-[11px] text-slate-500">{pots[key].length} / 7 assigned</p></div>
-                    {isCurrent ? <span className="animate-pulse text-[10px] font-black tracking-widest text-amber-300">UP NEXT</span> : drawnCount >= 28 ? <CheckCircle2 size={18} className="text-emerald-400"/> : <span className="text-[10px] text-slate-600">READY</span>}
+                    {isComplete ? <CheckCircle2 size={18} className="text-emerald-400"/> : isCurrent ? <span className="animate-pulse text-[10px] font-black tracking-widest text-amber-300">UP NEXT</span> : <span className="text-[10px] text-slate-600">READY</span>}
                   </div>;
                 })}
               </div>
