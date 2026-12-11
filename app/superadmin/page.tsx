@@ -231,6 +231,13 @@ export default function Home() {
             />
 
             <ManagementCard
+              icon={<Trophy size={24} />}
+              title="Tournament Live Draw"
+              description="Manage four pots, conduct the group draw, undo the latest selection and finalize tournament groups."
+              href="/superadmin/tournament-draw"
+            />
+
+            <ManagementCard
               icon={<GitBranch size={24} />}
               title="Divisions"
               description="Manage competition divisions and player groups."
