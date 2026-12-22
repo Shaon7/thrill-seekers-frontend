@@ -238,6 +238,13 @@ export default function Home() {
             />
 
             <ManagementCard
+              icon={<Banknote size={24} />}
+              title="Bid Tournament Auction"
+              description="Manage four team budgets and names, build the player auction pool, randomly pick players, conduct manual bidding, sell players and undo the latest sale."
+              href="/superadmin/bid-auction"
+            />
+
+            <ManagementCard
               icon={<GitBranch size={24} />}
               title="Divisions"
               description="Manage competition divisions and player groups."
