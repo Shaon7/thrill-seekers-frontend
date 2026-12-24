@@ -20,7 +20,7 @@ export default function BidAuctionPage() {
   const [teamNames, setTeamNames] = useState<Record<number, string>>({});
   const [search, setSearch] = useState("");
   const [poolSearch, setPoolSearch] = useState("");
-  const [showSoldPicker, setShowSoldPicker] = useState(false);
+  const [showSoldPicker, setShowSoldPicker] = useState(false);\n  const [auctionCategory, setAuctionCategory] = useState<"BIG_TIME" | "STANDARD" | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -64,7 +64,7 @@ export default function BidAuctionPage() {
     } finally { setBusy(false); }
   }
 
-  const soldCount = data?.pool.filter(p => p.status === "SOLD").length || 0;
+  const soldCount = data?.pool.filter(p => p.status === "SOLD").length || 0;\n  const bigTimeSold = data?.pool.filter(p => p.category === "BIG_TIME" && p.status === "SOLD").length || 0;\n  const bigTimeTotal = data?.pool.filter(p => p.category === "BIG_TIME").length || 0;\n  const standardSold = data?.pool.filter(p => p.category === "STANDARD" && p.status === "SOLD").length || 0;\n  const standardTotal = data?.pool.filter(p => p.category === "STANDARD").length || 0;
   const live = data?.pool.find(p => p.playerId === data?.state.currentPlayerId);
   const liveStatus = live?.status;
   const availableCount = data?.pool.filter(p => ["AVAILABLE", "UNSOLD"].includes(p.status)).length || 0;
@@ -119,7 +119,7 @@ export default function BidAuctionPage() {
             <div className="rounded-3xl border border-amber-300/25 bg-gradient-to-br from-[#1b2434] via-[#111827] to-[#17130b] p-5 sm:p-7">
               <div className="flex items-center justify-between"><div><p className="text-[10px] font-black tracking-[.25em] text-amber-300">LIVE PLAYER AUCTION</p><h2 className="mt-1 text-2xl font-black">PLAYER ON THE BLOCK</h2></div><Gavel className="text-amber-300" size={30}/></div>
               <div className="my-6 rounded-2xl border border-white/10 bg-black/30 p-6 text-center">
-                {data.currentPlayer ? <><p className="mb-2 text-[10px] font-bold tracking-[.25em] text-emerald-300">{liveStatus === "LIVE" ? "BIDDING LIVE" : "PLAYER SELECTED · READY TO START"}</p><h3 className={"text-3xl font-black sm:text-4xl "+(data.pool.find(p=>p.playerId===data.currentPlayer?.playerId)?.category==="BIG_TIME"?"text-amber-300 drop-shadow-[0_0_14px_rgba(252,211,77,0.4)]":"text-white")}>{data.currentPlayer.name}</h3><p className={"mt-2 inline-flex rounded-full px-3 py-1 text-xs font-black "+(data.pool.find(p=>p.playerId===data.currentPlayer?.playerId)?.category==="BIG_TIME"?"border border-amber-300/40 bg-amber-300/15 text-amber-200":"text-slate-400")}>{data.pool.find(p=>p.playerId===data.currentPlayer?.playerId)?.category==="BIG_TIME"?"★ BIG TIME PLAYER":"STANDARD PLAYER"}</p><p className="mt-2 text-xs text-slate-500">{data.currentPlayer.playerId}</p></> : <><Dices className="mx-auto mb-3 text-amber-300" size={36}/><h3 className="text-xl font-black">READY FOR RANDOM PICK</h3><p className="mt-2 text-sm text-slate-500">No serial order — pick a random player from the saved pool.</p></>}
+                {data.currentPlayer ? <><p className="mb-2 text-[10px] font-bold tracking-[.25em] text-emerald-300">{liveStatus === "LIVE" ? "BIDDING LIVE" : "PLAYER SELECTED · READY TO START"}</p><h3 className={"text-3xl font-black sm:text-4xl "+(data.pool.find(p=>p.playerId===data.currentPlayer?.playerId)?.category==="BIG_TIME"?"text-amber-300 drop-shadow-[0_0_14px_rgba(252,211,77,0.4)]":"text-white")}>{data.currentPlayer.name}</h3><p className={"mt-2 inline-flex rounded-full px-3 py-1 text-xs font-black "+(data.pool.find(p=>p.playerId===data.currentPlayer?.playerId)?.category==="BIG_TIME"?"border border-amber-300/40 bg-amber-300/15 text-amber-200":"text-slate-400")}>{data.pool.find(p=>p.playerId===data.currentPlayer?.playerId)?.category==="BIG_TIME"?"★ BIG TIME PLAYER":"STANDARD PLAYER"}</p><p className="mt-2 text-xs text-slate-500">{data.currentPlayer.playerId}</p></> : <><Dices className="mx-auto mb-3 text-amber-300" size={36}/><h3 className="text-xl font-black">READY FOR RANDOM PICK</h3><p className="mt-2 text-sm text-slate-500">Choose Big Time or Standard round first. Random player will be picked only from that category.</p></>}
                 <div className="mt-5"><p className="text-[10px] tracking-[.2em] text-slate-500">BASE PRICE / CURRENT BID</p><p className="text-4xl font-black text-amber-300">৳{data.state.currentBid || 100}</p>{data.state.leadingTeamId && <p className="mt-1 text-sm text-emerald-300">Leading: {data.teams.find(t=>t.id===data.state.leadingTeamId)?.teamName}</p>}</div>
               </div>
               <div className="flex flex-wrap gap-3">
