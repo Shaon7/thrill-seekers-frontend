@@ -24,6 +24,7 @@ export default function BidAuctionPage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [auctionCategory, setAuctionCategory] = useState<"BIG_TIME" | "STANDARD" | null>(null);
 
   const token = () => typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
   const headers = () => ({ "Content-Type": "application/json", Authorization: "Bearer " + (token() || "") });
@@ -68,6 +69,8 @@ export default function BidAuctionPage() {
   const live = data?.pool.find(p => p.playerId === data?.state.currentPlayerId);
   const liveStatus = live?.status;
   const availableCount = data?.pool.filter(p => ["AVAILABLE", "UNSOLD"].includes(p.status)).length || 0;
+  const bigTimeSold = data?.pool.filter(p => p.category === "BIG_TIME" && p.status === "SOLD").length || 0;
+  const standardSold = data?.pool.filter(p => p.category === "STANDARD" && p.status === "SOLD").length || 0;
   const filteredDirectory = useMemo(() => directory.filter(p => (p.name + " " + p.playerId).toLowerCase().includes(search.toLowerCase())), [directory, search]);
   const filteredPool = useMemo(() => (data?.pool || []).filter(p => (p.name + " " + p.playerId + " " + p.status).toLowerCase().includes(poolSearch.toLowerCase())), [data, poolSearch]);
 
