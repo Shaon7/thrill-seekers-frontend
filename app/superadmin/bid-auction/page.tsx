@@ -20,7 +20,8 @@ export default function BidAuctionPage() {
   const [teamNames, setTeamNames] = useState<Record<number, string>>({});
   const [search, setSearch] = useState("");
   const [poolSearch, setPoolSearch] = useState("");
-  const [showSoldPicker, setShowSoldPicker] = useState(false);\n  const [auctionCategory, setAuctionCategory] = useState<"BIG_TIME" | "STANDARD" | null>(null);
+  const [showSoldPicker, setShowSoldPicker] = useState(false);
+  const [auctionCategory, setAuctionCategory] = useState<"BIG_TIME" | "STANDARD" | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -64,7 +65,11 @@ export default function BidAuctionPage() {
     } finally { setBusy(false); }
   }
 
-  const soldCount = data?.pool.filter(p => p.status === "SOLD").length || 0;\n  const bigTimeSold = data?.pool.filter(p => p.category === "BIG_TIME" && p.status === "SOLD").length || 0;\n  const bigTimeTotal = data?.pool.filter(p => p.category === "BIG_TIME").length || 0;\n  const standardSold = data?.pool.filter(p => p.category === "STANDARD" && p.status === "SOLD").length || 0;\n  const standardTotal = data?.pool.filter(p => p.category === "STANDARD").length || 0;
+  const soldCount = data?.pool.filter(p => p.status === "SOLD").length || 0;
+  const bigTimeSold = data?.pool.filter(p => p.category === "BIG_TIME" && p.status === "SOLD").length || 0;
+  const bigTimeTotal = data?.pool.filter(p => p.category === "BIG_TIME").length || 0;
+  const standardSold = data?.pool.filter(p => p.category === "STANDARD" && p.status === "SOLD").length || 0;
+  const standardTotal = data?.pool.filter(p => p.category === "STANDARD").length || 0;
   const live = data?.pool.find(p => p.playerId === data?.state.currentPlayerId);
   const liveStatus = live?.status;
   const availableCount = data?.pool.filter(p => ["AVAILABLE", "UNSOLD"].includes(p.status)).length || 0;
