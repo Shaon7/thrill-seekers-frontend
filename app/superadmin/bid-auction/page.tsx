@@ -86,6 +86,46 @@ export default function BidAuctionPage() {
   const filteredDirectory = useMemo(() => directory.filter(p => (p.name + " " + p.playerId).toLowerCase().includes(search.toLowerCase())), [directory, search]);
   const filteredPool = useMemo(() => (data?.pool || []).filter(p => (p.name + " " + p.playerId + " " + p.status).toLowerCase().includes(poolSearch.toLowerCase())), [data, poolSearch]);
 
+  async function savePlayerPool() {
+    if (!data) return;
+    if (data.state.auctionStarted || data.state.auctionEnded) {
+      setMessage("Player pool cannot be changed after the auction has started.");
+      return;
+    }
+    setBusy(true);
+    setMessage("Saving player pool…");
+    const captains = data.teams
+      .filter(team => Boolean(captainAssignments[team.id]))
+      .map(team => ({ playerId: captainAssignments[team.id], teamId: team.id }));
+    const body = {
+      bigTimePlayerIds: bigTimePool.filter(id => !Object.values(captainAssignments).includes(id)),
+      epicPlayerIds: epicPool.filter(id => !Object.values(captainAssignments).includes(id)),
+      showTimePlayerIds: showTimePool.filter(id => !Object.values(captainAssignments).includes(id)),
+      captains,
+    };
+    try {
+      const response = await fetch(API + "/bid-auction/pool", {
+        method: "PUT",
+        headers: headers(),
+        body: JSON.stringify(body),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(Array.isArray(result.message) ? result.message.join(" ") : result.message || `Save failed (HTTP ${response.status}).`);
+      }
+      setMessage(result.message || "Player pool saved successfully.");
+      try {
+        await refresh();
+      } catch {
+        setMessage("Player pool was saved, but the page could not refresh. Reload the page to see the saved list.");
+      }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not save player pool. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function saveTeamNames() {
     if (!data) return;
     for (const team of data.teams) {
@@ -164,7 +204,7 @@ export default function BidAuctionPage() {
               <p className="mb-3 text-xs text-slate-500">Choose any players you want and assign any number of free captains. You can leave categories or teams empty. Pool edits lock once bidding begins.</p><div className="mb-4 grid gap-2 sm:grid-cols-2">{data.teams.map(team=><label key={team.id} className="text-xs font-bold text-emerald-300">{team.teamName} · FREE CAPTAIN<select value={captainAssignments[team.id]||""} onChange={e=>setCaptainAssignments(v=>({...v,[team.id]:e.target.value}))} disabled={data.state.auctionStarted||data.state.auctionEnded} className="mt-1 w-full rounded-lg border border-emerald-300/20 bg-black/30 p-2 text-white"><option value="">Select captain</option>{directory.filter(p=>!bigTimePool.includes(p.playerId) && !epicPool.includes(p.playerId) && !showTimePool.includes(p.playerId) && !Object.entries(captainAssignments).some(([assignedTeam,id])=>Number(assignedTeam)!==team.id && id===p.playerId)).map(p=><option key={p.playerId} value={p.playerId}>{p.name} ({p.playerId})</option>)}</select></label>)}</div>
               <div className="mb-3 flex items-center gap-2 rounded-xl border border-white/10 bg-black/30 px-3"><Search size={16} className="text-slate-500"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search player name or ID…" className="w-full bg-transparent py-3 text-sm outline-none"/></div>
               <div className="max-h-64 space-y-1 overflow-y-auto pr-1">{filteredDirectory.map(player=><label key={player.playerId} className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 hover:bg-white/5"><input type="checkbox" checked={selectedPool.includes(player.playerId)} disabled={data.state.auctionStarted || data.state.auctionEnded || data.pool.some(p=>p.playerId===player.playerId && p.status==="SOLD")} onChange={e=>setSelectedPool(v=>e.target.checked?[...v,player.playerId]:v.filter(id=>id!==player.playerId))} className="accent-amber-300"/><span className="min-w-0 flex-1 truncate text-sm">{player.name}</span><span className="text-xs text-slate-500">{player.playerId}</span></label>)}</div>
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3"><span className="text-xs text-slate-400">Selected: {bigTimePool.length} Big Time · {epicPool.length} Epic · {showTimePool.length} Show Time · {Object.values(captainAssignments).filter(Boolean).length} captains</span><div className="flex flex-wrap gap-2"><button disabled={busy || data.state.auctionStarted || data.state.auctionEnded} onClick={()=>{setBigTimePool(v=>[...new Set([...v,...selectedPool])]);setEpicPool(v=>v.filter(id=>!selectedPool.includes(id)));setShowTimePool(v=>v.filter(id=>!selectedPool.includes(id)));}} className="rounded-xl border border-amber-300/30 px-3 py-3 text-xs font-black text-amber-200 disabled:opacity-40">SET CHECKED AS BIG TIME</button><button disabled={busy || data.state.auctionStarted || data.state.auctionEnded} onClick={()=>{setEpicPool(v=>[...new Set([...v,...selectedPool])]);setBigTimePool(v=>v.filter(id=>!selectedPool.includes(id)));setShowTimePool(v=>v.filter(id=>!selectedPool.includes(id)));}} className="rounded-xl border border-purple-300/30 px-3 py-3 text-xs font-black text-purple-200 disabled:opacity-40">SET CHECKED AS EPIC</button><button disabled={busy || data.state.auctionStarted || data.state.auctionEnded} onClick={()=>{setShowTimePool(v=>[...new Set([...v,...selectedPool])]);setBigTimePool(v=>v.filter(id=>!selectedPool.includes(id)));setEpicPool(v=>v.filter(id=>!selectedPool.includes(id)));}} className="rounded-xl border border-sky-300/30 px-3 py-3 text-xs font-black text-sky-200 disabled:opacity-40">SET CHECKED AS SHOW TIME</button><button disabled={busy || data.state.auctionStarted || data.state.auctionEnded} onClick={()=>{setBigTimePool(v=>v.filter(id=>!selectedPool.includes(id)));setShowTimePool(v=>v.filter(id=>!selectedPool.includes(id)));setEpicPool(v=>v.filter(id=>!selectedPool.includes(id)));setSelectedPool([]);}} className="rounded-xl border border-rose-300/30 px-3 py-3 text-xs font-black text-rose-200 disabled:opacity-40">REMOVE CHECKED</button></div><button disabled={busy || data.state.auctionStarted || data.state.auctionEnded} onClick={()=>request("pool","PUT",{bigTimePlayerIds:bigTimePool.filter(id=>!Object.values(captainAssignments).includes(id)),epicPlayerIds:epicPool.filter(id=>!Object.values(captainAssignments).includes(id)),showTimePlayerIds:showTimePool.filter(id=>!Object.values(captainAssignments).includes(id)),captains:data.teams.filter(team=>Boolean(captainAssignments[team.id])).map(team=>({playerId:captainAssignments[team.id],teamId:team.id}))})} className="rounded-xl bg-amber-300 px-4 py-3 text-sm font-black text-black disabled:opacity-40"><Save className="mr-2 inline" size={16}/> SAVE PLAYER POOL</button></div>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3"><span className="text-xs text-slate-400">Selected: {bigTimePool.length} Big Time · {epicPool.length} Epic · {showTimePool.length} Show Time · {Object.values(captainAssignments).filter(Boolean).length} captains</span><div className="flex flex-wrap gap-2"><button disabled={busy || data.state.auctionStarted || data.state.auctionEnded} onClick={()=>{setBigTimePool(v=>[...new Set([...v,...selectedPool])]);setEpicPool(v=>v.filter(id=>!selectedPool.includes(id)));setShowTimePool(v=>v.filter(id=>!selectedPool.includes(id)));}} className="rounded-xl border border-amber-300/30 px-3 py-3 text-xs font-black text-amber-200 disabled:opacity-40">SET CHECKED AS BIG TIME</button><button disabled={busy || data.state.auctionStarted || data.state.auctionEnded} onClick={()=>{setEpicPool(v=>[...new Set([...v,...selectedPool])]);setBigTimePool(v=>v.filter(id=>!selectedPool.includes(id)));setShowTimePool(v=>v.filter(id=>!selectedPool.includes(id)));}} className="rounded-xl border border-purple-300/30 px-3 py-3 text-xs font-black text-purple-200 disabled:opacity-40">SET CHECKED AS EPIC</button><button disabled={busy || data.state.auctionStarted || data.state.auctionEnded} onClick={()=>{setShowTimePool(v=>[...new Set([...v,...selectedPool])]);setBigTimePool(v=>v.filter(id=>!selectedPool.includes(id)));setEpicPool(v=>v.filter(id=>!selectedPool.includes(id)));}} className="rounded-xl border border-sky-300/30 px-3 py-3 text-xs font-black text-sky-200 disabled:opacity-40">SET CHECKED AS SHOW TIME</button><button disabled={busy || data.state.auctionStarted || data.state.auctionEnded} onClick={()=>{setBigTimePool(v=>v.filter(id=>!selectedPool.includes(id)));setShowTimePool(v=>v.filter(id=>!selectedPool.includes(id)));setEpicPool(v=>v.filter(id=>!selectedPool.includes(id)));setSelectedPool([]);}} className="rounded-xl border border-rose-300/30 px-3 py-3 text-xs font-black text-rose-200 disabled:opacity-40">REMOVE CHECKED</button></div><button disabled={busy || data.state.auctionStarted || data.state.auctionEnded} onClick={savePlayerPool} className="rounded-xl bg-amber-300 px-4 py-3 text-sm font-black text-black disabled:opacity-40"><Save className="mr-2 inline" size={16}/> {busy ? "SAVING…" : "SAVE PLAYER POOL"}</button></div>
             </div>
           </section>
 
