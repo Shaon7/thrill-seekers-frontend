@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion, type Variants } from "framer-motion";
 import logo from "./icon.png";
+import TournamentStandings from "./components/TournamentStandings";
 const heroWordVariants: Variants = {
     hidden: {
         opacity: 0,
@@ -815,7 +816,8 @@ export default function Home() {
 
       </footer>
 
-    </main>);
+    <TournamentStandings />
+</main>);
 }
 /* ================= COMPONENT SUB-MODULES ================= */
 function Stat({ value, label, }: {
