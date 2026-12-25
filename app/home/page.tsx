@@ -13,6 +13,7 @@ import {
 } from "next/navigation";
 
 import Navbar from "../components/Navbar";
+import TournamentStandings from "../components/TournamentStandings";
 import {
   Trophy,
   Target,
@@ -674,6 +675,7 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-[#080808] text-white">
       <Navbar />
+      <div className="mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6"><TournamentStandings /></div>
 
       {/* Background glow */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
