@@ -232,6 +232,13 @@ export default function Home() {
 
             <ManagementCard
               icon={<Trophy size={24} />}
+              title="Tournament Center"
+              description="Manage the five-team double round robin, squads, 7v7 fixture results, Man of the Match and final."
+              href="/tournament"
+            />
+
+            <ManagementCard
+              icon={<Trophy size={24} />}
               title="Tournament Live Draw"
               description="Manage four pots, conduct the group draw, undo the latest selection and finalize tournament groups."
               href="/superadmin/tournament-draw"
