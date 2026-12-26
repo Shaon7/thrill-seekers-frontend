@@ -717,38 +717,6 @@ export default function Home() {
           {/* UPCOMING LEAGUE REGISTRATION */}
 {/* ================================================= */}
 
-        {/* ================================================= */}
-        {/* TOURNAMENT */}
-        {/* ================================================= */}
-
-        <section className="mb-5 sm:mb-6">
-          <div className="relative overflow-hidden rounded-3xl border border-yellow-400/20 bg-gradient-to-br from-zinc-900 via-zinc-950 to-black p-5 sm:p-8">
-            <div className="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-yellow-400/10 blur-3xl sm:-right-16 sm:-top-16 sm:h-52 sm:w-52" />
-
-            <div className="relative">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-yellow-400 text-black sm:h-12 sm:w-12">
-                  <Trophy size={23} />
-                </div>
-
-                
-              </div>
-
-              <p className="mt-5 text-[10px] font-semibold tracking-[0.2em] text-yellow-400 sm:mt-6 sm:text-xs">
-                ACTIVE TOURNAMENT
-              </p>
-
-              <h2 className="mt-2 text-2xl font-bold sm:text-3xl">
-                No Active Tournament
-              </h2>
-
-              <p className="mt-1 text-sm text-zinc-500">
-                New Tournament Coming Soon!
-              </p>
-            </div>
-          </div>
-        </section>
-
         <div className="mb-5 sm:mb-6"><TournamentStandings /></div>
 
         {/* ================================================= */}
