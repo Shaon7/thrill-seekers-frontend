@@ -3,7 +3,13 @@
 import { useEffect, useState } from "react";
 
 const API = "https://thrill-seekers-backend-production.up.railway.app";
-type Row = { team: { id: number; teamName: string; logoPath?: string; slug?: string }; played: number; wins: number; draws: number; losses: number; points: number; goalsFor: number; goalsAgainst: number; goalDifference: number };\n\nconst teamLogo = (team: Row["team"]) => {\n  const name = team.teamName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");\n  const slug = team.slug || ({ "inferno-vii": "inferno-vii", "deadly-sins": "deadly-sins", "undisputed-ultras": "undisputed-ultras", "tarek-tia-fc": "tarek-tia-fc", "presidents-parameters": "presidents-parameters" } as Record<string,string>)[name] || name;\n  return `/team-logos/${slug}.jpg`;\n};
+type Row = { team: { id: number; teamName: string; logoPath?: string; slug?: string }; played: number; wins: number; draws: number; losses: number; points: number; goalsFor: number; goalsAgainst: number; goalDifference: number };
+
+const teamLogo = (team: Row["team"]) => {
+  const name = team.teamName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const slug = team.slug || ({ "inferno-vii": "inferno-vii", "deadly-sins": "deadly-sins", "undisputed-ultras": "undisputed-ultras", "tarek-tia-fc": "tarek-tia-fc", "presidents-parameters": "presidents-parameters" } as Record<string,string>)[name] || name;
+  return `/team-logos/${slug}.jpg`;
+};
 
 export default function TournamentStandings() {
   const [rows, setRows] = useState<Row[]>([]);
