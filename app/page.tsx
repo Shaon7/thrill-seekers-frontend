@@ -786,6 +786,8 @@ export default function Home() {
 
       </section>
 
+      <div id="tournament-standings" className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8"><TournamentStandings /></div>
+
       {/* ================= FOOTER ================= */}
 
       <footer className="border-t border-white/10 px-4 py-8 sm:px-6 sm:py-10">
@@ -816,7 +818,6 @@ export default function Home() {
 
       </footer>
 
-    <TournamentStandings />
 </main>);
 }
 /* ================= COMPONENT SUB-MODULES ================= */
