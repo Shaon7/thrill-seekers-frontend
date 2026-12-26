@@ -26,34 +26,31 @@ function FixtureCard({ fixture }: { fixture: Fixture }) {
   const homeWins = (fixture.games || []).filter((game) => game.result === "HOME_WIN").length;
   const awayWins = (fixture.games || []).filter((game) => game.result === "AWAY_WIN").length;
   const complete = fixture.status === "COMPLETED";
-  const matchday = fixture.round === 1
-    ? Math.ceil(fixture.fixtureNumber / 2)
-    : 5 + Math.ceil((fixture.fixtureNumber - 10) / 2);
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#142039] to-[#090d16] p-4 transition hover:border-yellow-400/30">
-      <div className="mb-4 flex items-center justify-between gap-2 text-xs text-slate-400">
-        <span>{fixture.isFinal ? "GRAND FINAL" : "MATCHDAY " + matchday + " • FIXTURE " + fixture.fixtureNumber}</span>
-        <span className="rounded-full border border-white/10 px-3 py-1">{fixture.fixtureDate || "DATE TBA"}</span>
+    <article className="h-full min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#142039] to-[#090d16] p-4 transition hover:border-yellow-400/30">
+      <div className="mb-4 flex items-center justify-between gap-3 text-xs text-slate-400">
+        <span className="font-bold tracking-wider">FIXTURE {fixture.fixtureNumber}</span>
+        <span className="shrink-0 rounded-full border border-white/10 px-3 py-1">{fixture.fixtureDate || "DATE TBA"}</span>
       </div>
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-4">
         <div className="flex min-w-0 flex-col items-center gap-2 text-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-blue-400/20 bg-blue-400/5 p-2">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-blue-400/20 bg-blue-400/5 p-2 sm:h-16 sm:w-16">
             <img src={teamLogo(fixture.homeTeam)} alt={fixture.homeTeam.teamName} className="h-full w-full object-contain" onError={(event) => { event.currentTarget.src = "/team-logos/" + fixture.homeTeam.slug + ".png"; }} />
           </div>
           <span className="text-[10px] font-black tracking-[.2em] text-blue-300">HOME</span>
-          <span className="break-words text-sm font-bold text-white">{fixture.homeTeam.teamName}</span>
+          <span className="w-full break-words text-center text-xs font-bold leading-snug text-white sm:text-sm">{fixture.homeTeam.teamName}</span>
         </div>
-        <div className="px-1 text-center">
+        <div className="min-w-[54px] px-1 text-center">
           <p className="text-[10px] font-bold tracking-widest text-zinc-500">{complete ? "RESULT" : "VS"}</p>
-          <p className="mt-1 text-2xl font-black text-yellow-300">{complete ? homeWins + " - " + awayWins : "VS"}</p>
+          <p className="mt-1 whitespace-nowrap text-xl font-black text-yellow-300 sm:text-2xl">{complete ? homeWins + " - " + awayWins : "VS"}</p>
         </div>
         <div className="flex min-w-0 flex-col items-center gap-2 text-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-red-400/20 bg-red-400/5 p-2">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-red-400/20 bg-red-400/5 p-2 sm:h-16 sm:w-16">
             <img src={teamLogo(fixture.awayTeam)} alt={fixture.awayTeam.teamName} className="h-full w-full object-contain" onError={(event) => { event.currentTarget.src = "/team-logos/" + fixture.awayTeam.slug + ".png"; }} />
           </div>
           <span className="text-[10px] font-black tracking-[.2em] text-red-300">AWAY</span>
-          <span className="break-words text-sm font-bold text-white">{fixture.awayTeam.teamName}</span>
+          <span className="w-full break-words text-center text-xs font-bold leading-snug text-white sm:text-sm">{fixture.awayTeam.teamName}</span>
         </div>
       </div>
       {fixture.manOfTheMatch ? <p className="mt-4 border-t border-white/10 pt-3 text-center text-xs font-semibold text-yellow-300">★ Player of the Match: {fixture.manOfTheMatch}</p> : null}
@@ -64,6 +61,20 @@ function FixtureCard({ fixture }: { fixture: Fixture }) {
   );
 }
 
+function MatchdayGroup({ matchday, fixtures }: { matchday: number; fixtures: Fixture[] }) {
+  return (
+    <section className="overflow-hidden rounded-3xl border border-yellow-400/20 bg-[#101a2c] p-3 sm:p-4">
+      <div className="mb-3 flex items-center gap-3 rounded-xl border border-yellow-400/20 bg-yellow-400/[.07] px-4 py-3">
+        <span className="rounded-lg bg-yellow-400 px-2.5 py-1 text-xs font-black text-black">{String(matchday).padStart(2, "0")}</span>
+        <h3 className="text-sm font-black tracking-[.16em] text-yellow-200 sm:text-base">MATCHDAY {matchday}</h3>
+        <span className="ml-auto text-[10px] font-semibold text-slate-400">{fixtures.length} {fixtures.length === 1 ? "FIXTURE" : "FIXTURES"}</span>
+      </div>
+      <div className="grid gap-3 lg:grid-cols-2">
+        {fixtures.map((fixture) => <FixtureCard key={fixture.id} fixture={fixture} />)}
+      </div>
+    </section>
+  );
+}
 function SquadCard({ team, index }: { team: Team; index: number }) {
   const roster = Array.isArray(team.roster) ? team.roster : [];
   return (
@@ -142,41 +153,116 @@ export default function TournamentViewer({ audience = "public" }: { audience?: "
 
   const downloadFixtures = async () => {
     if (!leagueFixtures.length) return;
-    const width = 1800;
-    const rowHeight = 190;
-    const height = 250 + leagueFixtures.length * rowHeight;
+    const width = 2400;
+    const headerH = 300;
+    const dayH = 260;
+    const footerH = 100;
+    const height = headerH + 10 * dayH + footerH;
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
-    const context = canvas.getContext("2d");
-    if (!context) return;
-    context.fillStyle = "#070b16";
-    context.fillRect(0, 0, width, height);
-    context.fillStyle = "#facc15";
-    context.fillRect(0, 0, 12, height);
-    context.fillStyle = "#facc15";
-    context.font = "bold 30px Arial";
-    context.fillText("THRILL SEEKERS • eFOOTBALL", 70, 65);
-    context.fillStyle = "#ffffff";
-    context.font = "bold 58px Arial";
-    context.fillText("THS INTRA BID TOURNAMENT", 70, 135);
-    context.fillStyle = "#94a3b8";
-    context.font = "24px Arial";
-    context.fillText("DOUBLE ROUND ROBIN • 5 TEAMS • 20 FIXTURES", 70, 190);
-    leagueFixtures.forEach((fixture, index) => {
-      const y = 230 + index * rowHeight;
-      context.fillStyle = "#111c30";
-      context.fillRect(70, y, width - 140, rowHeight - 12);
-      context.fillStyle = "#facc15";
-      context.font = "bold 20px Arial";
-      context.fillText("FIXTURE " + fixture.fixtureNumber + " • ROUND " + fixture.round, 95, y + 35);
-      context.fillStyle = "#ffffff";
-      context.font = "bold 30px Arial";
-      context.fillText(fixture.homeTeam.teamName + "  VS  " + fixture.awayTeam.teamName, 95, y + 95);
-      context.fillStyle = "#94a3b8";
-      context.font = "20px Arial";
-      context.fillText(fixture.fixtureDate || "DATE TBA", 95, y + 145);
-    });
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    ctx.fillStyle = "#070b16";
+    ctx.fillRect(0, 0, width, height);
+    const gradient = ctx.createLinearGradient(0, 0, width, headerH);
+    gradient.addColorStop(0, "#17294a");
+    gradient.addColorStop(1, "#080d19");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, headerH);
+    ctx.fillStyle = "#facc15";
+    ctx.fillRect(0, 0, 14, height);
+    ctx.fillStyle = "#facc15";
+    ctx.font = "bold 42px Arial";
+    ctx.fillText("THRILL SEEKERS • eFOOTBALL", 90, 75);
+    ctx.fillStyle = "#fff";
+    ctx.font = "900 78px Arial";
+    ctx.fillText("THS INTRA BID TOURNAMENT", 90, 165);
+    ctx.fillStyle = "#93c5fd";
+    ctx.font = "bold 36px Arial";
+    ctx.fillText("DOUBLE ROUND ROBIN  |  5 TEAMS  |  20 FIXTURES", 90, 235);
+
+    const logoCache = new Map<number, HTMLImageElement | null>();
+    await Promise.all(teams.map((team) => new Promise<void>((resolve) => {
+      const img = new Image();
+      img.onload = () => { logoCache.set(team.id, img); resolve(); };
+      img.onerror = () => { logoCache.set(team.id, null); resolve(); };
+      img.src = teamLogo(team);
+    })));
+
+    const drawFixture = (fixture: Fixture, x: number, y: number, w: number) => {
+      ctx.fillStyle = "#101b2e";
+      ctx.fillRect(x, y, w, dayH - 28);
+      ctx.strokeStyle = "#263956";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(x, y, w, dayH - 28);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "bold 24px Arial";
+      ctx.fillText("FIXTURE " + fixture.fixtureNumber, x + 24, y + 38);
+      ctx.fillStyle = "#facc15";
+      ctx.textAlign = "right";
+      ctx.fillText(fixture.fixtureDate || "TBA", x + w - 24, y + 38);
+      ctx.textAlign = "left";
+
+      const lx = x + 30;
+      const rx = x + w - 30;
+      const ly = y + 70;
+      const size = 100;
+      const homeLogo = logoCache.get(fixture.homeTeam.id);
+      const awayLogo = logoCache.get(fixture.awayTeam.id);
+      if (homeLogo) ctx.drawImage(homeLogo, lx, ly, size, size);
+      if (awayLogo) ctx.drawImage(awayLogo, rx - size, ly, size, size);
+
+      ctx.fillStyle = "#60a5fa";
+      ctx.font = "bold 18px Arial";
+      ctx.fillText("HOME", lx, ly + size + 28);
+      ctx.fillStyle = "#f87171";
+      ctx.textAlign = "right";
+      ctx.fillText("AWAY", rx, ly + size + 28);
+      ctx.textAlign = "left";
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 30px Arial";
+      ctx.fillText(fixture.homeTeam.teamName, lx + size + 20, ly + 58, w * 0.31);
+      ctx.textAlign = "right";
+      ctx.fillText(fixture.awayTeam.teamName, rx - size - 20, ly + 58, w * 0.31);
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#facc15";
+      ctx.font = "900 38px Arial";
+      ctx.textAlign = "center";
+      ctx.fillText("VS", x + w / 2, y + 135);
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "20px Arial";
+      ctx.fillText(fixture.status === "COMPLETED" ? "COMPLETED" : "SCHEDULED", x + 24, y + dayH - 55);
+    };
+
+    for (let matchday = 1; matchday <= 10; matchday++) {
+      const y = headerH + (matchday - 1) * dayH;
+      ctx.fillStyle = matchday % 2 === 0 ? "#243650" : "#17243a";
+      ctx.fillRect(70, y, width - 140, 44);
+      ctx.fillStyle = "#facc15";
+      ctx.font = "bold 26px Arial";
+      ctx.fillText("MATCHDAY " + matchday, 92, y + 31);
+      const dayFixtures = leagueFixtures
+        .filter((fixture) => (fixture.round === 1
+          ? Math.ceil(fixture.fixtureNumber / 2)
+          : 5 + Math.ceil((fixture.fixtureNumber - 10) / 2)) === matchday)
+        .sort((a, b) => a.fixtureNumber - b.fixtureNumber);
+      dayFixtures.slice(0, 2).forEach((fixture, index) => {
+        drawFixture(fixture, 70 + index * ((width - 180) / 2 + 20), y + 55, (width - 180) / 2);
+      });
+      if (!dayFixtures.length) {
+        ctx.fillStyle = "#64748b";
+        ctx.font = "24px Arial";
+        ctx.fillText("Fixture details unavailable", 100, y + 130);
+      }
+    }
+
+    ctx.fillStyle = "#64748b";
+    ctx.font = "22px Arial";
+    ctx.fillText("All dates TBA until officially announced • THS INTRA BID TOURNAMENT", 90, height - 38);
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
     if (!blob) return;
     const url = URL.createObjectURL(blob);
@@ -259,7 +345,12 @@ export default function TournamentViewer({ audience = "public" }: { audience?: "
             <div><p className="text-xs font-bold tracking-widest text-yellow-300">HOME & AWAY FIXTURES</p><h2 className="mt-1 text-2xl font-black sm:text-3xl">League Fixtures</h2><p className="mt-2 text-sm text-slate-400">Each team plays every other team twice, home and away.</p></div>
             <button type="button" onClick={downloadFixtures} disabled={!leagueFixtures.length} className="rounded-xl bg-yellow-400 px-5 py-3 text-sm font-black text-black disabled:opacity-50">Download Fixtures (PNG)</button>
           </div>
-          {loading ? <p className="text-slate-400">Loading fixtures…</p> : leagueFixtures.length ? <div className="grid gap-3 md:grid-cols-2">{leagueFixtures.map((fixture) => <FixtureCard key={fixture.id} fixture={fixture} />)}</div> : <p className="text-slate-400">Fixture schedule is coming soon.</p>}
+          {loading ? <p className="text-slate-400">Loading fixtures…</p> : leagueFixtures.length ? <div className="space-y-5">{Array.from({ length: 10 }, (_, index) => index + 1).map((matchday) => {
+            const dayFixtures = leagueFixtures.filter((fixture) => (fixture.round === 1
+              ? Math.ceil(fixture.fixtureNumber / 2)
+              : 5 + Math.ceil((fixture.fixtureNumber - 10) / 2)) === matchday).sort((a, b) => a.fixtureNumber - b.fixtureNumber);
+            return dayFixtures.length ? <MatchdayGroup key={matchday} matchday={matchday} fixtures={dayFixtures} /> : null;
+          })}</div> : <p className="text-slate-400">Fixture schedule is coming soon.</p>}
         </section>
 
         {finalFixtures.length ? <section className="mb-8 rounded-3xl border border-yellow-400/20 bg-gradient-to-br from-[#211b0c] to-[#0c111c] p-5 sm:p-7">
