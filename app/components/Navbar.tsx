@@ -109,6 +109,7 @@ export default function Navbar() {
   const navItems = [
     "Home",
     "Tournaments",
+    "THS Tournament",
     "Tournament Groups",
     "Divisions",
     "Players",
@@ -559,6 +560,8 @@ export default function Navbar() {
     Home: homePath,
 
     Tournaments: "/tournaments",
+
+    "THS Tournament": userType === "superadmin" ? "/tournament" : "/tournament-player",
 
     "Tournament Groups": "/tournament-groups",
 
