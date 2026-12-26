@@ -29,7 +29,41 @@ export default function TournamentPage(){
  function openFixture(f:Fixture){setSelected(f);setGames(f.games?.length===7?f.games:Array.from({length:7},()=>({homePlayer:"",awayPlayer:"",result:"PENDING",homeScore:null,awayScore:null})));setMotm(f.manOfTheMatch||"");}
  const gameScore=(f:Fixture)=>[f.games.filter(g=>g.result==="HOME_WIN").length,f.games.filter(g=>g.result==="AWAY_WIN").length];
  async function downloadFixtures(){
- const lines=[["Tournament","Thrill Seekers Tournament"],["Format","Double Round Robin"],["Matchday","Round","Fixture","Home Team","Away Team","Date","Status"],...fixtures.map(f=>[`Matchday ${f.round===1?Math.ceil(f.fixtureNumber/2):5+Math.ceil((f.fixtureNumber-10)/2)}`,`Round ${f.round}`,f.fixtureNumber,f.homeTeam.teamName,f.awayTeam.teamName,f.fixtureDate||"TBA",f.status])];const csv=lines.map(row=>row.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="thrill-seekers-tournament-fixtures.csv";a.click();URL.revokeObjectURL(url);\n }\n async function downloadStandings(){
+  if(!fixtures.length){setMessage("No fixtures available to download.");return;}
+  const width=2400,headerH=300,dayH=260,footerH=100,height=headerH+10*dayH+footerH;
+  const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
+  const ctx=canvas.getContext("2d");if(!ctx){setMessage("Image export is not supported.");return;}
+  ctx.fillStyle="#070b16";ctx.fillRect(0,0,width,height);
+  const gradient=ctx.createLinearGradient(0,0,width,headerH);gradient.addColorStop(0,"#17294a");gradient.addColorStop(1,"#080d19");ctx.fillStyle=gradient;ctx.fillRect(0,0,width,headerH);
+  ctx.fillStyle="#facc15";ctx.fillRect(0,0,14,height);
+  ctx.fillStyle="#facc15";ctx.font="bold 42px Arial";ctx.fillText("THRILL SEEKERS • eFOOTBALL",90,75);
+  ctx.fillStyle="#fff";ctx.font="900 78px Arial";ctx.fillText("THRILL SEEKERS TOURNAMENT",90,165);
+  ctx.fillStyle="#93c5fd";ctx.font="bold 36px Arial";ctx.fillText("DOUBLE ROUND ROBIN  |  5 TEAMS  |  20 FIXTURES",90,235);
+  const logoCache=new Map<number,HTMLImageElement|null>();
+  await Promise.all(teams.map(team=>new Promise<void>(resolve=>{const img=new Image();img.onload=()=>{logoCache.set(team.id,img);resolve();};img.onerror=()=>{logoCache.set(team.id,null);resolve();};img.src=normalizeLogoPath(team.logoPath,team.slug);})));
+  const drawFixture=(f:Fixture,x:number,y:number,w:number)=>{
+   ctx.fillStyle="#101b2e";ctx.fillRect(x,y,w,dayH-28);ctx.strokeStyle="#263956";ctx.lineWidth=3;ctx.strokeRect(x,y,w,dayH-28);
+   ctx.fillStyle="#94a3b8";ctx.font="bold 24px Arial";ctx.fillText("FIXTURE "+f.fixtureNumber,x+24,y+38);
+   ctx.fillStyle="#facc15";ctx.textAlign="right";ctx.fillText(f.fixtureDate||"TBA",x+w-24,y+38);ctx.textAlign="left";
+   const lx=x+30,rx=x+w-30,ly=y+70,sz=100,hl=logoCache.get(f.homeTeam.id),al=logoCache.get(f.awayTeam.id);
+   if(hl)ctx.drawImage(hl,lx,ly,sz,sz);if(al)ctx.drawImage(al,rx-sz,ly,sz,sz);
+   ctx.fillStyle="#60a5fa";ctx.font="bold 18px Arial";ctx.fillText("HOME",lx,ly+sz+28);
+   ctx.fillStyle="#f87171";ctx.textAlign="right";ctx.fillText("AWAY",rx,ly+sz+28);ctx.textAlign="left";
+   ctx.fillStyle="#f8fafc";ctx.font="bold 30px Arial";ctx.fillText(f.homeTeam.teamName,lx+sz+20,ly+58,w*.31);
+   ctx.textAlign="right";ctx.fillText(f.awayTeam.teamName,rx-sz-20,ly+58,w*.31);ctx.textAlign="left";
+   ctx.fillStyle="#facc15";ctx.font="900 38px Arial";ctx.textAlign="center";ctx.fillText("VS",x+w/2,y+135);ctx.textAlign="left";
+   ctx.fillStyle="#94a3b8";ctx.font="20px Arial";ctx.fillText("ROUND "+f.round+" • "+(f.status==="COMPLETED"?"COMPLETED":"SCHEDULED"),x+24,y+dayH-55);
+  };
+  for(let md=1;md<=10;md++){const y=headerH+(md-1)*dayH;ctx.fillStyle=md<=5?"#17243a":"#20233b";ctx.fillRect(70,y,width-140,44);ctx.fillStyle="#facc15";ctx.font="bold 26px Arial";ctx.fillText("MATCHDAY "+md+" • "+(md<=5?"ROUND 1":"ROUND 2"),92,y+31);
+   const dayFixtures=fixtures.filter(f=>(f.round===1?Math.ceil(f.fixtureNumber/2):5+Math.ceil((f.fixtureNumber-10)/2))===md).sort((a,b)=>a.fixtureNumber-b.fixtureNumber);
+   dayFixtures.slice(0,2).forEach((f,i)=>drawFixture(f,70+i*((width-180)/2+20),(y+55),(width-180)/2));
+   if(!dayFixtures.length){ctx.fillStyle="#64748b";ctx.font="24px Arial";ctx.fillText("Fixture details unavailable",100,y+130);}
+  }
+  ctx.fillStyle="#64748b";ctx.font="22px Arial";ctx.fillText("All dates TBA until officially announced • Thrill Seekers Tournament",90,height-38);
+  const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,"image/png"));if(!blob){setMessage("PNG image export failed.");return;}
+  const url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="thrill-seekers-tournament-fixtures.png";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ }
+ async function downloadStandings(){
  const w=1800,rh=112,hh=100,th=190,p=72,h=th+hh+standings.length*rh+130,cv=document.createElement("canvas");cv.width=w;cv.height=h;const x=cv.getContext("2d");if(!x)return;
  x.fillStyle="#070b16";x.fillRect(0,0,w,h);
  // subtle tournament poster-style header
