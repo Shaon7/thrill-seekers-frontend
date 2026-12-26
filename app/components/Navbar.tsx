@@ -561,7 +561,7 @@ export default function Navbar() {
 
     Tournaments: "/tournaments",
 
-    "THS Tournament": userType === "superadmin" ? "/tournament" : "/tournament-player",
+    "THS Tournament": userType === "superadmin" ? "/tournament" : userType ? "/tournament-player" : "/tournament-details",
 
     "Tournament Groups": "/tournament-groups",
 
