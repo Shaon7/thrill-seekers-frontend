@@ -155,8 +155,9 @@ export default function TournamentViewer({ audience = "public" }: { audience?: "
     if (!leagueFixtures.length) return;
     const width = 2400;
     const headerH = 300;
-    const dayH = 260;
+    const dayH = 220;
     const footerH = 100;
+    const cardH = 160;
     const height = headerH + 10 * dayH + footerH;
     const canvas = document.createElement("canvas");
     canvas.width = width;
@@ -191,67 +192,71 @@ export default function TournamentViewer({ audience = "public" }: { audience?: "
       img.src = teamLogo(team);
     })));
 
-    const drawFixture = (fixture: Fixture, x: number, y: number, w: number) => {
-      ctx.fillStyle = "#101b2e";
-      ctx.fillRect(x, y, w, dayH - 28);
+    const drawFixture = (fixture: Fixture, x: number, y: number, w: number, shade: string) => {
+      ctx.fillStyle = shade;
+      ctx.fillRect(x, y, w, cardH);
       ctx.strokeStyle = "#263956";
       ctx.lineWidth = 3;
-      ctx.strokeRect(x, y, w, dayH - 28);
+      ctx.strokeRect(x, y, w, cardH);
+
       ctx.fillStyle = "#94a3b8";
       ctx.font = "bold 24px Arial";
-      ctx.fillText("FIXTURE " + fixture.fixtureNumber, x + 24, y + 38);
+      ctx.fillText("FIXTURE " + fixture.fixtureNumber, x + 24, y + 34);
       ctx.fillStyle = "#facc15";
       ctx.textAlign = "right";
-      ctx.fillText(fixture.fixtureDate || "TBA", x + w - 24, y + 38);
+      ctx.fillText(fixture.fixtureDate || "TBA", x + w - 24, y + 34);
       ctx.textAlign = "left";
 
-      const lx = x + 30;
-      const rx = x + w - 30;
-      const ly = y + 70;
-      const size = 100;
+      const size = 76;
+      const logoY = y + 50;
+      const leftLogoX = x + 26;
+      const rightLogoX = x + w - 26 - size;
       const homeLogo = logoCache.get(fixture.homeTeam.id);
       const awayLogo = logoCache.get(fixture.awayTeam.id);
-      if (homeLogo) ctx.drawImage(homeLogo, lx, ly, size, size);
-      if (awayLogo) ctx.drawImage(awayLogo, rx - size, ly, size, size);
+      if (homeLogo) ctx.drawImage(homeLogo, leftLogoX, logoY, size, size);
+      if (awayLogo) ctx.drawImage(awayLogo, rightLogoX, logoY, size, size);
 
-      ctx.fillStyle = "#60a5fa";
-      ctx.font = "bold 18px Arial";
-      ctx.fillText("HOME", lx, ly + size + 28);
-      ctx.fillStyle = "#f87171";
-      ctx.textAlign = "right";
-      ctx.fillText("AWAY", rx, ly + size + 28);
-      ctx.textAlign = "left";
-
+      const homeTextX = leftLogoX + size + 18;
+      const awayTextX = rightLogoX - 18;
+      const centerX = x + w / 2;
       ctx.fillStyle = "#f8fafc";
       ctx.font = "bold 30px Arial";
-      ctx.fillText(fixture.homeTeam.teamName, lx + size + 20, ly + 58, w * 0.31);
+      ctx.textAlign = "left";
+      ctx.fillText(fixture.homeTeam.teamName, homeTextX, logoY + 45, Math.max(120, centerX - homeTextX - 100));
       ctx.textAlign = "right";
-      ctx.fillText(fixture.awayTeam.teamName, rx - size - 20, ly + 58, w * 0.31);
-      ctx.textAlign = "left";
+      ctx.fillText(fixture.awayTeam.teamName, awayTextX, logoY + 45, Math.max(120, awayTextX - centerX - 100));
+
       ctx.fillStyle = "#facc15";
-      ctx.font = "900 38px Arial";
+      ctx.font = "900 36px Arial";
       ctx.textAlign = "center";
-      ctx.fillText("VS", x + w / 2, y + 135);
+      ctx.fillText("VS", centerX, logoY + 48);
       ctx.textAlign = "left";
+
       ctx.fillStyle = "#94a3b8";
-      ctx.font = "20px Arial";
-      ctx.fillText(fixture.status === "COMPLETED" ? "COMPLETED" : "SCHEDULED", x + 24, y + dayH - 55);
+      ctx.font = "bold 19px Arial";
+      ctx.fillText(fixture.status === "COMPLETED" ? "COMPLETED" : "SCHEDULED", x + 24, y + cardH - 18);
     };
 
     for (let matchday = 1; matchday <= 10; matchday++) {
       const y = headerH + (matchday - 1) * dayH;
-      ctx.fillStyle = matchday % 2 === 0 ? "#243650" : "#17243a";
-      ctx.fillRect(70, y, width - 140, 44);
+      const dayShade = matchday % 2 === 0 ? "#17283f" : "#122137";
+      ctx.fillStyle = dayShade;
+      ctx.fillRect(70, y, width - 140, dayH - 8);
+
       ctx.fillStyle = "#facc15";
       ctx.font = "bold 26px Arial";
       ctx.fillText("MATCHDAY " + matchday, 92, y + 31);
+
       const dayFixtures = leagueFixtures
         .filter((fixture) => (fixture.round === 1
           ? Math.ceil(fixture.fixtureNumber / 2)
           : 5 + Math.ceil((fixture.fixtureNumber - 10) / 2)) === matchday)
         .sort((a, b) => a.fixtureNumber - b.fixtureNumber);
+
+      const cardY = y + 42;
+      const cardW = (width - 180) / 2;
       dayFixtures.slice(0, 2).forEach((fixture, index) => {
-        drawFixture(fixture, 70 + index * ((width - 180) / 2 + 20), y + 55, (width - 180) / 2);
+        drawFixture(fixture, 70 + index * (cardW + 40), cardY, cardW, matchday % 2 === 0 ? "#101d30" : "#0d192b");
       });
       if (!dayFixtures.length) {
         ctx.fillStyle = "#64748b";
