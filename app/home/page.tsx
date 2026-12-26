@@ -698,8 +698,6 @@ export default function Home() {
 
         </section>
 
-        <div className="mb-5 sm:mb-6"><TournamentStandings /></div>
-
         {/* ================================================= */}
         {/* ERROR */}
         {/* ================================================= */}
@@ -750,6 +748,8 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        <div className="mb-5 sm:mb-6"><TournamentStandings /></div>
 
         {/* ================================================= */}
         {/* ACTIVE DIVISION */}
