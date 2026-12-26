@@ -204,7 +204,7 @@ export default function TournamentViewer({ audience = "public" }: { audience?: "
       ctx.fillText("FIXTURE " + fixture.fixtureNumber, x + 24, y + 34);
       ctx.fillStyle = "#facc15";
       ctx.textAlign = "right";
-      ctx.fillText(fixture.fixtureDate || "TBA", x + w - 24, y + 34);
+      ctx.fillText("DATE: " + (fixture.fixtureDate || "TBA"), x + w - 24, y + 34);
       ctx.textAlign = "left";
 
       const size = 76;
@@ -232,9 +232,6 @@ export default function TournamentViewer({ audience = "public" }: { audience?: "
       ctx.fillText("VS", centerX, logoY + 48);
       ctx.textAlign = "left";
 
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "bold 19px Arial";
-      ctx.fillText(fixture.status === "COMPLETED" ? "COMPLETED" : "SCHEDULED", x + 24, y + cardH - 18);
     };
 
     for (let matchday = 1; matchday <= 10; matchday++) {
