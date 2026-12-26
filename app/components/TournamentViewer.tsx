@@ -241,7 +241,7 @@ export default function TournamentViewer({ audience = "public" }: { audience?: "
       const y = headerH + (matchday - 1) * dayH;
       const dayShade = matchday % 2 === 0 ? "#17283f" : "#122137";
       ctx.fillStyle = dayShade;
-      ctx.fillRect(70, y, width - 140, dayH - 8);
+      ctx.fillRect(70, y, width - 140, dayH);
 
       ctx.fillStyle = "#facc15";
       ctx.font = "bold 26px Arial";
