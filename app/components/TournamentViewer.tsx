@@ -76,7 +76,7 @@ function SquadCard({ team, index }: { team: Team; index: number }) {
             <img src={teamLogo(team)} alt={team.teamName + " logo"} className="h-full w-full object-contain" onError={(event) => { event.currentTarget.src = "/team-logos/" + team.slug + ".png"; }} />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-black tracking-[.25em] text-yellow-300">TEAM " + String(index + 1).padStart(2, "0") + "</p>
+            <p className="text-[10px] font-black tracking-[.25em] text-yellow-300">TEAM {String(index + 1).padStart(2, "0")}</p>
             <h3 className="mt-1 break-words text-xl font-black leading-tight text-white">{team.teamName}</h3>
             <p className="mt-2 text-xs text-slate-400">{roster.length} / 10 squad players</p>
           </div>
