@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import StatCard from "../components/StatCard";
 import DivisionCard from "../components/DivisionCard";
 import RecentMatches from "../components/RecentMatches";
-import LeagueRegistrationSection from "../components/LeagueRegistrationSection";
 
 import {
   usePathname,
@@ -675,7 +674,6 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-[#080808] text-white">
       <Navbar />
-      <div className="mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6"><TournamentStandings /></div>
 
       {/* Background glow */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
@@ -700,6 +698,8 @@ export default function Home() {
 
         </section>
 
+        <div className="mb-5 sm:mb-6"><TournamentStandings /></div>
+
         {/* ================================================= */}
         {/* ERROR */}
         {/* ================================================= */}
@@ -718,7 +718,7 @@ export default function Home() {
 {/* ================================================= */}
           {/* UPCOMING LEAGUE REGISTRATION */}
 {/* ================================================= */}
-<LeagueRegistrationSection />
+
         {/* ================================================= */}
         {/* TOURNAMENT */}
         {/* ================================================= */}
