@@ -96,69 +96,96 @@ export default function TournamentPage(){
  <section className="mb-8 rounded-3xl border border-yellow-400/20 bg-zinc-950 p-5 sm:p-7"><div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-2xl font-black sm:text-3xl">THS INTRA BID TOURNAMENT</h2><p className="mt-2 text-sm text-zinc-400">League Table • Top 2 qualify for Final</p></div><button onClick={downloadStandings} disabled={!standings.length} className="rounded-xl bg-yellow-400 px-5 py-3 text-sm font-black text-black shadow-lg shadow-yellow-400/10 disabled:opacity-50">Download Table Image (PNG)</button></div><div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm"><thead className="text-xs text-zinc-400"><tr>{["Rank","Team","MP","W","D","L","GF","GA","GD","Pts"].map(x=><th className="px-3 py-3" key={x}>{x}</th>)}</tr></thead><tbody>{standings.map((r,i)=><tr key={r.team.id} className={i<2?"border-t border-blue-500/30 bg-blue-950/50":"border-t border-white/5"}><td className="px-3 py-3">{i+1}{i<2?<span className="ml-1 text-blue-300">★</span>:""}</td><td className="px-3 py-3 font-semibold"><div className="flex items-center gap-3"><img src={normalizeLogoPath(r.team.logoPath,r.team.slug)} alt="" className="h-8 w-8 shrink-0 object-contain" onError={e=>{e.currentTarget.src=`/team-logos/${r.team.slug}.jpg`;}}/><span>{r.team.teamName}</span></div></td><td className="px-3 py-3">{r.played}</td><td className="px-3 py-3">{r.wins}</td><td className="px-3 py-3">{r.draws}</td><td className="px-3 py-3">{r.losses}</td><td className="px-3 py-3">{r.goalsFor}</td><td className="px-3 py-3">{r.goalsAgainst}</td><td className="px-3 py-3">{r.goalDifference>0?`+${r.goalDifference}`:r.goalDifference}</td><td className="px-3 py-3 font-black text-yellow-300">{r.points}</td></tr>)}</tbody></table></div></section>
  <section className="mb-8 rounded-3xl border border-white/10 bg-zinc-950 p-5 sm:p-7"><h2 className="mb-4 text-2xl font-bold">Teams & Squad</h2><div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{teams.map(t=><div key={t.id} className="rounded-2xl border border-white/10 bg-white/[.03] p-4"><div className="mb-3 flex items-center gap-3"><img src={normalizeLogoPath(t.logoPath,t.slug)} alt={`${t.teamName} logo`} className="h-12 w-12 object-contain" onError={e=>{e.currentTarget.src=`/team-logos/${t.slug}.jpg`;}}/><div><h3 className="font-bold">{t.teamName}</h3><p className="text-xs text-zinc-500">{t.roster?.length||0}/10 registered</p></div></div>{admin?<><input className="mb-2 w-full rounded-lg border border-white/10 bg-black p-2 text-sm" value={teamDraft[t.id]?.teamName||t.teamName} onChange={e=>setTeamDraft(v=>({...v,[t.id]:{...v[t.id],teamName:e.target.value}}))} placeholder="Team name"/><input className="mb-2 w-full rounded-lg border border-white/10 bg-black p-2 text-sm" value={teamDraft[t.id]?.logoPath||t.logoPath} onChange={e=>setTeamDraft(v=>({...v,[t.id]:{...v[t.id],logoPath:e.target.value}}))} placeholder="Logo path"/><div className="mb-3 space-y-2"><p className="text-xs font-semibold text-zinc-400">Players ({t.roster?.length||0}/10)</p>{(t.roster||[]).map((p,i)=><div key={p} className="flex items-center justify-between rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm"><span>{i+1}. {p}</span><button disabled={busy} onClick={()=>send(`/teams/${t.id}`,"PUT",{roster:t.roster.filter(x=>x!==p)})} className="text-xs text-red-300 hover:text-red-100">Remove</button></div>)}<div className="flex gap-2"><input className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black p-2 text-sm" value={playerDraft[t.id]||""} onChange={e=>setPlayerDraft(v=>({...v,[t.id]:e.target.value}))} placeholder="Enter one player name"/><button disabled={busy||!playerDraft[t.id]?.trim()||(t.roster||[]).length>=10} onClick={()=>{const name=playerDraft[t.id].trim();if(t.roster.includes(name)){setMessage("That player is already added to this team.");return;}send(`/teams/${t.id}`,"PUT",{roster:[...(t.roster||[]),name]}).then(result=>{if(result)setPlayerDraft(v=>({...v,[t.id]:""}));});}} className="rounded-lg bg-yellow-400 px-3 py-2 text-sm font-bold text-black">Add Player</button></div></div><button disabled={busy} onClick={()=>send(`/teams/${t.id}`,"PUT",{teamName:teamDraft[t.id]?.teamName,logoPath:teamDraft[t.id]?.logoPath})} className="rounded-lg border border-white/15 px-3 py-2 text-sm font-bold">Save Team Name & Logo</button></>:<ol className="list-decimal pl-5 text-sm text-zinc-300">{(t.roster||[]).map(p=><li key={p}>{p}</li>)}</ol>}</div>)}</div></section>
  <section className="mb-8 rounded-3xl border border-white/10 bg-zinc-950 p-5 sm:p-7">
-  <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-   <div>
-    <p className="text-xs font-bold tracking-[.2em] text-yellow-400">THRILL SEEKERS</p>
-    <h2 className="text-2xl font-black">THS INTRA BID TOURNAMENT — Fixtures</h2>
-    <p className="mt-1 text-sm text-zinc-400">Double Round Robin • 20 fixtures • All dates TBA until announced</p>
-   </div>
-   <div className="flex flex-wrap gap-2">
-    <button type="button" onClick={downloadFixtures} disabled={!fixtures.length} className="rounded-xl border border-yellow-400/40 px-4 py-2 text-sm font-bold text-yellow-300 disabled:opacity-50">Download Fixtures</button>
-    {admin ? <button type="button" disabled={busy} onClick={() => setShowAddMatch(!showAddMatch)} className="rounded-xl bg-yellow-400 px-4 py-2 text-sm font-bold text-black">{showAddMatch ? "Cancel" : "Add Match"}</button> : null}
-   </div>
-  </div>
+  <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <p className="text-xs font-bold tracking-[.2em] text-yellow-400">THRILL SEEKERS</p>
+      <h2 className="text-2xl font-black">THS INTRA BID TOURNAMENT — Fixtures</h2>
+      <p className="mt-1 text-sm text-zinc-400">Double Round Robin • 20 fixtures • All dates TBA until announced</p>
+    </div>
+    <div className="flex flex-wrap gap-2">
+      <button type="button" onClick={downloadFixtures} disabled={fixtures.length === 0} className="rounded-xl border border-yellow-400/40 px-4 py-2 text-sm font-bold text-yellow-300 disabled:opacity-50">Download Fixtures</button>
+      {admin && <button type="button" disabled={busy} onClick={() => setShowAddMatch(current => !current)} className="rounded-xl bg-yellow-400 px-4 py-2 text-sm font-bold text-black">{showAddMatch ? "Cancel" : "Add Match"}</button>}
+    </div>
+  </header>
+
   {admin && showAddMatch ? (
-   <div className="mb-5 grid gap-3 rounded-2xl border border-yellow-400/20 bg-black/40 p-4 sm:grid-cols-2">
-    <label className="text-sm">Home Team
-     <select className="mt-2 w-full rounded-xl bg-zinc-900 p-3" value={matchHome} onChange={e => setMatchHome(e.target.value)}>
-      <option value="">Select home team</option>{teams.map(t => <option key={t.id} value={t.id}>{t.teamName}</option>)}
-     </select>
-    </label>
-    <label className="text-sm">Away Team
-     <select className="mt-2 w-full rounded-xl bg-zinc-900 p-3" value={matchAway} onChange={e => setMatchAway(e.target.value)}>
-      <option value="">Select away team</option>{teams.map(t => <option key={t.id} value={t.id}>{t.teamName}</option>)}
-     </select>
-    </label>
-    <label className="text-sm">Round
-     <select className="mt-2 w-full rounded-xl bg-zinc-900 p-3" value={matchRound} onChange={e => setMatchRound(e.target.value)}>
-      <option value="1">Round 1</option><option value="2">Round 2</option>
-     </select>
-    </label>
-    <label className="text-sm">Match Date
-     <input type="date" className="mt-2 w-full rounded-xl bg-zinc-900 p-3" value={matchDate} onChange={e => setMatchDate(e.target.value)} />
-    </label>
-    <button type="button" disabled={busy || !matchHome || !matchAway || matchHome === matchAway}
-     onClick={() => { send("/fixtures", "POST", { homeTeamId: Number(matchHome), awayTeamId: Number(matchAway), round: Number(matchRound), fixtureDate: matchDate || null }).then(result => { if (result) { setShowAddMatch(false); setMatchHome(""); setMatchAway(""); setMatchDate(""); } }); }}
-     className="rounded-xl bg-yellow-400 px-4 py-3 font-bold text-black sm:col-span-2">Create Match</button>
-   </div>
+    <div className="mb-5 grid gap-3 rounded-2xl border border-yellow-400/20 bg-black/40 p-4 sm:grid-cols-2">
+      <label className="text-sm">Home Team
+        <select className="mt-2 w-full rounded-xl bg-zinc-900 p-3" value={matchHome} onChange={event => setMatchHome(event.target.value)}>
+          <option value="">Select home team</option>
+          {teams.map(team => <option key={team.id} value={team.id}>{team.teamName}</option>)}
+        </select>
+      </label>
+      <label className="text-sm">Away Team
+        <select className="mt-2 w-full rounded-xl bg-zinc-900 p-3" value={matchAway} onChange={event => setMatchAway(event.target.value)}>
+          <option value="">Select away team</option>
+          {teams.map(team => <option key={team.id} value={team.id}>{team.teamName}</option>)}
+        </select>
+      </label>
+      <label className="text-sm">Round
+        <select className="mt-2 w-full rounded-xl bg-zinc-900 p-3" value={matchRound} onChange={event => setMatchRound(event.target.value)}>
+          <option value="1">Round 1</option>
+          <option value="2">Round 2</option>
+        </select>
+      </label>
+      <label className="text-sm">Match Date
+        <input type="date" className="mt-2 w-full rounded-xl bg-zinc-900 p-3" value={matchDate} onChange={event => setMatchDate(event.target.value)} />
+      </label>
+      <button type="button" disabled={busy || !matchHome || !matchAway || matchHome === matchAway} onClick={() => {
+        send("/fixtures", "POST", {
+          homeTeamId: Number(matchHome),
+          awayTeamId: Number(matchAway),
+          round: Number(matchRound),
+          fixtureDate: matchDate || null
+        }).then(result => {
+          if (result) {
+            setShowAddMatch(false);
+            setMatchHome("");
+            setMatchAway("");
+            setMatchDate("");
+          }
+        });
+      }} className="rounded-xl bg-yellow-400 px-4 py-3 font-bold text-black sm:col-span-2">Create Match</button>
+    </div>
   ) : null}
-  {loading ? <p className="text-zinc-400">Loading fixtures…</p> : null}
-  {!loading && fixtures.length === 0 ? <p className="text-zinc-400">Fixtures have not been generated yet. Run the fixture SQL or generate them from the backend.</p> : null}
-  {!loading && fixtures.length > 0 ? (
-   <div className="grid gap-3 md:grid-cols-2">
-    {fixtures.map(f => (
-     <button type="button" key={f.id} onClick={() => openFixture(f)} className="rounded-2xl border border-white/10 bg-gradient-to-br from-[#121b2d] to-[#080b12] p-4 text-left transition hover:border-yellow-400/30">
-      <div className="mb-3 flex justify-between text-xs text-zinc-500">
-       <span>Matchday {f.round === 1 ? Math.ceil(f.fixtureNumber / 2) : 5 + Math.ceil((f.fixtureNumber - 10) / 2)} • Fixture {f.fixtureNumber}</span>
-       <span className="rounded-full border border-white/10 px-2 py-1">{f.status === "COMPLETED" ? "Completed" : f.fixtureDate || "TBA"}</span>
-      </div>
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-       <div className="flex flex-col items-center gap-2 text-center">
-        <img src={`/team-logos/${f.homeTeam.slug}.jpg`} alt="" className="h-12 w-12 object-contain" onError={e => { e.currentTarget.src = `/team-logos/${f.homeTeam.slug}.png`; }} />
-        <span className="text-xs text-blue-300">HOME</span><span className="font-bold">{f.homeTeam.teamName}</span>
-       </div>
-       <span className="text-xl font-black text-yellow-300">{f.status === "COMPLETED" ? gameScore(f).join(" - ") : "VS"}</span>
-       <div className="flex flex-col items-center gap-2 text-center">
-        <img src={`/team-logos/${f.awayTeam.slug}.jpg`} alt="" className="h-12 w-12 object-contain" onError={e => { e.currentTarget.src = `/team-logos/${f.awayTeam.slug}.png`; }} />
-        <span className="text-xs text-red-300">AWAY</span><span className="font-bold">{f.awayTeam.teamName}</span>
-       </div>
-      </div>
-      {f.manOfTheMatch ? <p className="mt-3 text-xs text-yellow-300">★ MOTM: {f.manOfTheMatch}</p> : null}
-     </button>
-    ))}
-   </div>
-  ) : null}
- </section>
+
+  {loading ? (
+    <p className="text-zinc-400">Loading fixtures…</p>
+  ) : fixtures.length === 0 ? (
+    <p className="text-zinc-400">Fixtures have not been generated yet. Run the fixture SQL or generate them from the backend.</p>
+  ) : (
+    <div className="grid gap-3 md:grid-cols-2">
+      {fixtures.map(fixture => {
+        const [homeWins, awayWins] = gameScore(fixture);
+        const matchday = fixture.round === 1
+          ? Math.ceil(fixture.fixtureNumber / 2)
+          : 5 + Math.ceil((fixture.fixtureNumber - 10) / 2);
+        return (
+          <button type="button" key={fixture.id} onClick={() => openFixture(fixture)} className="rounded-2xl border border-white/10 bg-gradient-to-br from-[#121b2d] to-[#080b12] p-4 text-left transition hover:border-yellow-400/30">
+            <div className="mb-3 flex justify-between text-xs text-zinc-500">
+              <span>Matchday {matchday} • Fixture {fixture.fixtureNumber}</span>
+              <span className="rounded-full border border-white/10 px-2 py-1">{fixture.status === "COMPLETED" ? "Completed" : fixture.fixtureDate || "TBA"}</span>
+            </div>
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+              <div className="flex flex-col items-center gap-2 text-center">
+                <img src={`/team-logos/${fixture.homeTeam.slug}.jpg`} alt="" className="h-12 w-12 object-contain" onError={event => { event.currentTarget.src = `/team-logos/${fixture.homeTeam.slug}.png`; }} />
+                <span className="text-xs text-blue-300">HOME</span>
+                <span className="font-bold">{fixture.homeTeam.teamName}</span>
+              </div>
+              <span className="text-xl font-black text-yellow-300">{fixture.status === "COMPLETED" ? `${homeWins} - ${awayWins}` : "VS"}</span>
+              <div className="flex flex-col items-center gap-2 text-center">
+                <img src={`/team-logos/${fixture.awayTeam.slug}.jpg`} alt="" className="h-12 w-12 object-contain" onError={event => { event.currentTarget.src = `/team-logos/${fixture.awayTeam.slug}.png`; }} />
+                <span className="text-xs text-red-300">AWAY</span>
+                <span className="font-bold">{fixture.awayTeam.teamName}</span>
+              </div>
+            </div>
+            {fixture.manOfTheMatch ? <p className="mt-3 text-xs text-yellow-300">★ MOTM: {fixture.manOfTheMatch}</p> : null}
+          </button>
+        );
+      })}
+    </div>
+  )}
+</section>
  {selected&&<section className="rounded-3xl border border-yellow-400/20 bg-zinc-950 p-5 sm:p-7"><div className="mb-4 flex items-start justify-between gap-3"><div><p className="text-xs text-yellow-400">MATCH CARD • {selected.isFinal?"FINAL":`ROUND ${selected.round}`}</p><h2 className="text-2xl font-black">{selected.homeTeam.teamName} vs {selected.awayTeam.teamName}</h2></div><button onClick={()=>setSelected(null)} className="rounded-lg border border-white/10 px-3 py-2">Close</button></div>{admin?<><div className="grid gap-3">{games.map((g,i)=><div key={i} className="grid gap-2 rounded-xl border border-white/10 p-3 md:grid-cols-[1fr_1fr_140px]"><p className="text-xs text-zinc-500 md:col-span-3">Individual Match {i+1}</p><select className="rounded-lg bg-black p-2" value={g.homePlayer} onChange={e=>setGames(v=>v.map((x,j)=>j===i?{...x,homePlayer:e.target.value}:x))}><option value="">Home team player</option>{selected.homeTeam.roster.map(p=><option key={p}>{p}</option>)}</select><select className="rounded-lg bg-black p-2" value={g.awayPlayer} onChange={e=>setGames(v=>v.map((x,j)=>j===i?{...x,awayPlayer:e.target.value}:x))}><option value="">Away team player</option>{selected.awayTeam.roster.map(p=><option key={p}>{p}</option>)}</select><select className="rounded-lg bg-black p-2" value={g.result} onChange={e=>setGames(v=>v.map((x,j)=>j===i?{...x,result:e.target.value as Game["result"]}:x))}><option value="PENDING">Select result</option><option value="HOME_WIN">Home wins</option><option value="AWAY_WIN">Away wins</option><option value="DRAW">Draw</option></select></div>)}</div><label className="mt-4 block text-sm">Man of the Match<select className="mt-2 w-full rounded-xl bg-black p-3" value={motm} onChange={e=>setMotm(e.target.value)}><option value="">Choose player (optional)</option>{games.flatMap(g=>[g.homePlayer,g.awayPlayer]).filter(Boolean).map((p,i)=><option key={p+`-${i}`}>{p}</option>)}</select></label><button disabled={busy} onClick={()=>send(`/fixtures/${selected.id}`,"PUT",{games,manOfTheMatch:motm})} className="mt-4 rounded-xl bg-yellow-400 px-5 py-3 font-bold text-black">Submit / Update Match Result</button></>:<div className="grid gap-3">{selected.games.map((g,i)=><div key={i} className="flex justify-between rounded-xl border border-white/10 p-3"><span>{g.homePlayer||"Home player"}</span><strong>{g.result==="HOME_WIN"?"1–0":g.result==="AWAY_WIN"?"0–1":g.result==="DRAW"?"0–0":"—"}</strong><span>{g.awayPlayer||"Away player"}</span></div>)}<p className="text-yellow-300">Man of the Match: {selected.manOfTheMatch||"Not selected"}</p></div>}</section>}
  <p className="mt-8 text-center text-xs text-zinc-500">Individual match wins are counted as GF/GA. Fixture win = 3 league points, draw = 1 each. Standings order: Pts → GD → GF → GA.</p>
  </div></main>;
