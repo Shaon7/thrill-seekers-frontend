@@ -100,7 +100,7 @@ function MatchdayGroup({ matchday, fixtures, audience, token, onSubmitted }: { m
         <span className="ml-auto text-[10px] font-semibold text-slate-400">{fixtures.length} {fixtures.length === 1 ? "FIXTURE" : "FIXTURES"}</span>
       </div>
       <div className="grid gap-3 lg:grid-cols-2">
-        {fixtures.map((fixture) => <FixtureCard key={fixture.id} fixture={fixture} />)}
+        {fixtures.map((fixture) => <div key={fixture.id}><FixtureCard fixture={fixture} />{audience === "player" ? <Link href={`/tournament-player/match/${fixture.id}`} className="mt-2 block rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-center text-xs font-bold text-yellow-200 transition hover:border-yellow-400/30">View Match Details / Matchups / Result</Link> : null}</div>)}
       </div>
     </section>
   );
