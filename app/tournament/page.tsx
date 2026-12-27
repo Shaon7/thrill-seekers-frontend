@@ -23,7 +23,8 @@ export default function TournamentPage(){
  const [playerDraft,setPlayerDraft]=useState<Record<number,string>>({});
  const [showAddMatch,setShowAddMatch]=useState(false),[matchHome,setMatchHome]=useState(""),[matchAway,setMatchAway]=useState(""),[matchRound,setMatchRound]=useState("1") ,[matchDate,setMatchDate]=useState(""),[selectedDate,setSelectedDate]=useState("");
  const token=typeof window!=="undefined"?localStorage.getItem("access_token")||"": "";
- async function load(){setLoading(true);try{const adminNow=(localStorage.getItem("userType")||"").toLowerCase()==="superadmin";const r=await fetch(`${API}/tournament${adminNow?"/admin-data":""}`,{cache:"no-store",headers:adminNow&&token?{Authorization:`Bearer ${token}`}:{}});if(!r.ok)throw new Error("Tournament data could not be loaded. Run the SQL migration and retry.");const d=await r.json();setTeams(d.teams||[]);setFixtures(d.fixtures||[]);setStandings(d.standings||[]);setTeamDraft(Object.fromEntries((d.teams||[]).map((t:Team)=>[t.id,{teamName:t.teamName,logoPath:normalizeLogoPath(t.logoPath,t.slug),roster:(t.roster||[]).join("\n")}])) as Record<number,{teamName:string;logoPath:string;roster:string}>);}catch(e){setMessage(e instanceof Error?e.message:"Load failed");}finally{setLoading(false);}}
+ async function load(){setLoading(true);try{const adminNow=(localStorage.getItem("userType")||"").toLowerCase()==="superadmin";const r=await fetch(`${API}/tournament${adminNow?"/admin-data":""}`,{cache:"no-store",headers:adminNow&&token?{Authorization:`Bearer ${token}`}:{}});if(!r.ok)throw new Error("Tournament data could not be loaded. Run the SQL migration and retry.");const d=await r.json();setTeams(d.teams||[]);setFixtures(d.fixtures||[]);setStandings(d.standings||[]);setTeamDraft(Object.fromEntries((d.teams||[]).map((t:Team)=>[t.id,{teamName:t.teamName,logoPath:normalizeLogoPath(t.logoPath,t.slug),roster:(t.roster||[]).join("
+")}])) as Record<number,{teamName:string;logoPath:string;roster:string}>);}catch(e){setMessage(e instanceof Error?e.message:"Load failed");}finally{setLoading(false);}}
  useEffect(()=>{setAdmin((localStorage.getItem("userType")||"").toLowerCase()==="superadmin");load();},[]);
  async function send(path:string,method:string,body?:unknown){setBusy(true);setMessage("");try{const r=await fetch(`${API}/tournament${path}`,{method,headers:{"Content-Type":"application/json",...(token?{Authorization:`Bearer ${token}`}:{})},body:body===undefined?undefined:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.message||"Request failed");setMessage("Saved successfully.");await load();return d;}catch(e){setMessage(e instanceof Error?e.message:"Request failed");return null;}finally{setBusy(false);}}
  function openFixture(f:Fixture){setSelected(f);setGames(f.games?.length===7?f.games:Array.from({length:7},()=>({homePlayer:"",awayPlayer:"",result:"PENDING",homeScore:null,awayScore:null})));setMotm(f.manOfTheMatch||"");setSelectedDate(f.fixtureDate||"");}
@@ -104,7 +105,11 @@ export default function TournamentPage(){
     </div>
     <div className="flex flex-wrap gap-2">
       <button type="button" onClick={downloadFixtures} disabled={fixtures.length === 0} className="rounded-xl border border-yellow-400/40 px-4 py-2 text-sm font-bold text-yellow-300 disabled:opacity-50">Download Fixtures</button>
-      {admin ? (\n        <button type="button" disabled={busy} onClick={() => setShowAddMatch(current => !current)} className="rounded-xl bg-yellow-400 px-4 py-2 text-sm font-bold text-black">\n          {showAddMatch ? "Cancel" : "Add Match"}\n        </button>\n      ) : null}
+      {admin ? (
+        <button type="button" disabled={busy} onClick={() => setShowAddMatch(current => !current)} className="rounded-xl bg-yellow-400 px-4 py-2 text-sm font-bold text-black">
+          {showAddMatch ? "Cancel" : "Add Match"}
+        </button>
+      ) : null}
     </div>
   </header>
 
