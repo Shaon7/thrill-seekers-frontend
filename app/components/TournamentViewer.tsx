@@ -26,6 +26,8 @@ function FixtureCard({ fixture }: { fixture: Fixture }) {
   const homeWins = (fixture.games || []).filter((game) => game.result === "HOME_WIN").length;
   const awayWins = (fixture.games || []).filter((game) => game.result === "AWAY_WIN").length;
   const complete = fixture.status === "COMPLETED";
+  const recorded = (fixture.games || []).filter((game) => game.result !== "PENDING").length;
+  const hasLiveResults = recorded > 0 && !complete;
 
   return (
     <article className="h-full min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#142039] to-[#090d16] p-4 transition hover:border-yellow-400/30">
@@ -42,8 +44,8 @@ function FixtureCard({ fixture }: { fixture: Fixture }) {
           <span className="w-full break-words text-center text-xs font-bold leading-snug text-white sm:text-sm">{fixture.homeTeam.teamName}</span>
         </div>
         <div className="min-w-[54px] px-1 text-center">
-          <p className="text-[10px] font-bold tracking-widest text-zinc-500">{complete ? "RESULT" : "VS"}</p>
-          <p className="mt-1 whitespace-nowrap text-xl font-black text-yellow-300 sm:text-2xl">{complete ? homeWins + " - " + awayWins : "VS"}</p>
+          <p className="text-[10px] font-bold tracking-widest text-zinc-500">{complete ? "FINAL RESULT" : hasLiveResults ? "LIVE SCORE" : "VS"}</p>
+          <p className="mt-1 whitespace-nowrap text-xl font-black text-yellow-300 sm:text-2xl">{complete || hasLiveResults ? homeWins + " - " + awayWins : "VS"}</p>
         </div>
         <div className="flex min-w-0 flex-col items-center gap-2 text-center">
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-red-400/20 bg-red-400/5 p-2 sm:h-16 sm:w-16">
@@ -55,7 +57,7 @@ function FixtureCard({ fixture }: { fixture: Fixture }) {
       </div>
       {fixture.manOfTheMatch ? <p className="mt-4 border-t border-white/10 pt-3 text-center text-xs font-semibold text-yellow-300">★ Player of the Match: {fixture.manOfTheMatch}</p> : null}
       <div className="mt-3 flex justify-center">
-        <span className={"rounded-full px-3 py-1 text-[10px] font-bold tracking-wider " + (complete ? "bg-emerald-400/10 text-emerald-300" : "bg-white/5 text-zinc-400")}>{complete ? "COMPLETED" : "UPCOMING"}</span>
+        <span className={"rounded-full px-3 py-1 text-[10px] font-bold tracking-wider " + (complete ? "bg-emerald-400/10 text-emerald-300" : hasLiveResults ? "bg-yellow-400/10 text-yellow-200" : "bg-white/5 text-zinc-400")}>{complete ? "COMPLETED" : hasLiveResults ? "LIVE RESULTS • " + recorded + "/7" : "UPCOMING"}</span>
       </div>
     </article>
   );
@@ -136,6 +138,10 @@ export default function TournamentViewer({ audience = "public" }: { audience?: "
 
   useEffect(() => {
     loadTournament().catch((reason) => setError(reason instanceof Error ? reason.message : "Unable to load tournament data.")).finally(() => setLoading(false));
+    const refresh = window.setInterval(() => {
+      loadTournament().catch((reason) => setError(reason instanceof Error ? reason.message : "Unable to refresh tournament data."));
+    }, 10000);
+    return () => window.clearInterval(refresh);
   }, [audience]);
 
   const leagueFixtures = fixtures.filter((fixture) => !fixture.isFinal);
