@@ -104,7 +104,7 @@ export default function TournamentPage(){
     </div>
     <div className="flex flex-wrap gap-2">
       <button type="button" onClick={downloadFixtures} disabled={fixtures.length === 0} className="rounded-xl border border-yellow-400/40 px-4 py-2 text-sm font-bold text-yellow-300 disabled:opacity-50">Download Fixtures</button>
-      {admin && <button type="button" disabled={busy} onClick={() => setShowAddMatch(current => !current)} className="rounded-xl bg-yellow-400 px-4 py-2 text-sm font-bold text-black">{showAddMatch ? "Cancel" : "Add Match"}</button>}
+      {admin ? (\n        <button type="button" disabled={busy} onClick={() => setShowAddMatch(current => !current)} className="rounded-xl bg-yellow-400 px-4 py-2 text-sm font-bold text-black">\n          {showAddMatch ? "Cancel" : "Add Match"}\n        </button>\n      ) : null}
     </div>
   </header>
 
