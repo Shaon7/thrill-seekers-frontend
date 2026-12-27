@@ -7,11 +7,11 @@ import Navbar from "./Navbar";
 const API = "https://thrill-seekers-backend-production.up.railway.app";
 
 type Team = { id: number; teamName: string; slug: string; logoPath: string; roster: string[] };
-type Game = { result: "HOME_WIN" | "AWAY_WIN" | "DRAW" | "PENDING"; homeScore?: number | null; awayScore?: number | null };
+type Game = { homePlayer?: string; awayPlayer?: string; result: "HOME_WIN" | "AWAY_WIN" | "DRAW" | "PENDING"; homeScore?: number | null; awayScore?: number | null };
 type Fixture = {
   id: number; fixtureNumber: number; round: number; fixtureDate: string | null; fixtureTime?: string | null;
   isFinal: boolean; homeTeamId: number; awayTeamId: number; homeTeam: Team; awayTeam: Team;
-  games: Game[]; status: string; matchOpen?: boolean; homeSquad?: string[]; awaySquad?: string[]; manOfTheMatch?: string | null;
+  games: Game[]; status: string; matchOpen?: boolean; matchmakingSaved?: boolean; matchmakingPublished?: boolean; homeSquadSubmitted?: boolean; awaySquadSubmitted?: boolean; homeSquad?: string[]; awaySquad?: string[]; manOfTheMatch?: string | null;
 };
 type Standing = {
   team: Team; played: number; wins: number; draws: number; losses: number;
@@ -100,7 +100,7 @@ function MatchdayGroup({ matchday, fixtures, audience, token, onSubmitted }: { m
         <span className="ml-auto text-[10px] font-semibold text-slate-400">{fixtures.length} {fixtures.length === 1 ? "FIXTURE" : "FIXTURES"}</span>
       </div>
       <div className="grid gap-3 lg:grid-cols-2">
-        {fixtures.map((fixture) => <div key={fixture.id}><FixtureCard fixture={fixture} />{audience === "player" && fixture.matchOpen && fixture.status !== "COMPLETED" ? <SquadSubmission fixture={fixture} token={token} onSubmitted={onSubmitted} /> : null}</div>)}
+        {fixtures.map((fixture) => <FixtureCard key={fixture.id} fixture={fixture} />)}
       </div>
     </section>
   );
@@ -320,6 +320,11 @@ export default function TournamentViewer({ audience = "public" }: { audience?: "
         </header>
 
         {error ? <p className="mb-5 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-200">{error}</p> : null}
+
+        {audience === "player" ? <section className="mb-8 rounded-3xl border border-emerald-400/20 bg-[#0c111c] p-5 sm:p-7">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-black tracking-widest text-emerald-300">LIVE MATCH CENTER</p><h2 className="mt-1 text-2xl font-black sm:text-3xl">Live Matches</h2><p className="mt-2 text-sm text-slate-400">Two fixtures can run at once. Open a match to see its status, published matchups and results.</p></div><span className="rounded-full bg-emerald-400/10 px-4 py-2 text-xs font-black text-emerald-200">{fixtures.filter(f=>f.matchOpen&&f.status!=="COMPLETED").length} LIVE</span></div>
+          {fixtures.filter(f=>f.matchOpen&&f.status!=="COMPLETED").length ? <div className="grid gap-4 lg:grid-cols-2">{fixtures.filter(f=>f.matchOpen&&f.status!=="COMPLETED").map(fixture=><article key={fixture.id} className="rounded-2xl border border-emerald-400/20 bg-gradient-to-br from-[#102238] to-[#090d16] p-4"><div className="mb-3 flex items-center justify-between"><span className="text-xs font-black tracking-widest text-emerald-300">LIVE • FIXTURE {fixture.fixtureNumber}</span><span className="text-xs text-slate-400">{fixture.fixtureDate||"DATE TBA"}</span></div><div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2"><div className="text-center"><img src={teamLogo(fixture.homeTeam)} alt="" className="mx-auto h-14 w-14 object-contain"/><p className="mt-2 text-xs font-bold">{fixture.homeTeam.teamName}</p><p className="mt-1 text-[10px] text-blue-300">{fixture.homeSquadSubmitted?"Squad submitted":"Awaiting squad"}</p></div><span className="font-black text-yellow-300">VS</span><div className="text-center"><img src={teamLogo(fixture.awayTeam)} alt="" className="mx-auto h-14 w-14 object-contain"/><p className="mt-2 text-xs font-bold">{fixture.awayTeam.teamName}</p><p className="mt-1 text-[10px] text-red-300">{fixture.awaySquadSubmitted?"Squad submitted":"Awaiting squad"}</p></div></div><div className="mt-4 grid grid-cols-2 gap-2"><Link href={`/tournament-player/match/${fixture.id}/squad`} className="rounded-xl bg-emerald-400 px-3 py-3 text-center text-xs font-black text-black">{fixture.matchmakingSaved?"Squad Submission Closed":"Submit Squad"}</Link><Link href={`/tournament-player/match/${fixture.id}`} className="rounded-xl border border-white/15 px-3 py-3 text-center text-xs font-bold text-white">Match Details</Link></div><p className="mt-3 text-center text-[10px] text-slate-500">{fixture.matchmakingPublished?"Matchups published • Click details to see player pairings":"Matchups will appear after SuperAdmin kickoff"}</p></article>)}</div> : <div className="rounded-2xl border border-dashed border-white/10 p-8 text-center"><p className="font-semibold text-slate-400">No live fixtures at the moment</p><p className="mt-1 text-xs text-slate-600">SuperAdmin will open match submission when a fixture starts.</p></div>}
+        </section> : null}
 
         <section className="mb-8 rounded-3xl border border-white/10 bg-[#0c111c] p-5 sm:p-7">
           <div className="mb-5">
