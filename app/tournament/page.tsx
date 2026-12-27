@@ -182,6 +182,7 @@ export default function TournamentPage(){
             </button>
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-xs">
               <span className={fixture.matchOpen ? "font-bold text-emerald-300" : "text-zinc-400"}>{fixture.matchOpen ? "SQUAD SUBMISSION OPEN" : fixture.status === "COMPLETED" ? "MATCH COMPLETED" : "NOT STARTED"}</span>
+              {admin ? <button onClick={() => openFixture(fixture)} className="rounded-lg border border-blue-400/30 bg-blue-400/[.08] px-3 py-2 font-black text-blue-200">Set Date</button> : null}
               {admin && fixture.status !== "COMPLETED" && !fixture.matchOpen ? <button disabled={busy} onClick={() => send(`/fixtures/${fixture.id}/start`,"POST")} className="rounded-lg bg-emerald-400 px-3 py-2 font-black text-black">Start Match</button> : null}
               {fixture.matchOpen && <span className="text-emerald-200">Home squad: {(fixture.homeSquad||[]).length}/7 • Away squad: {(fixture.awaySquad||[]).length}/7</span>}
               {admin && fixture.matchOpen && !fixture.matchmakingSaved && (fixture.homeSquad||[]).length===7 && (fixture.awaySquad||[]).length===7 ? <Link href={`/tournament/matchmaking/${fixture.id}`} className="rounded-lg bg-blue-400 px-3 py-2 font-black text-black">Start Matchmaking</Link> : null}
