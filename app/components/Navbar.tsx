@@ -106,17 +106,27 @@ export default function Navbar() {
   // NAVIGATION ITEMS
   // =====================================================
 
-  const navItems = [
-    "Home",
-    "Tournaments",
-    "THS Tournament",
-    "Tournament Groups",
-    "Divisions",
-    "Players",
-    "Matches",
-    "Payments",
-    "Profile",
-  ];
+  const navItems = userType === "superadmin"
+    ? [
+        "Home",
+        "Tournaments",
+        "THS Tournament",
+        "Tournament Groups",
+        "Divisions",
+        "Players",
+        "Matches",
+        "Payments",
+        "Profile",
+      ]
+    : [
+        "Home",
+        "Tournament",
+        "Divisions",
+        "Players",
+        "Matches",
+        "Payments",
+        "Profile",
+      ];
 
   // =====================================================
   // LOAD LOGIN INFORMATION
@@ -561,7 +571,8 @@ export default function Navbar() {
 
     Tournaments: "/tournaments",
 
-    "THS Tournament": userType === "superadmin" ? "/tournament" : userType ? "/tournament-player" : "/tournament-details",
+    "THS Tournament": "/tournament",
+    Tournament: userType ? "/tournament-player" : "/tournament-details",
 
     "Tournament Groups": "/tournament-groups",
 
