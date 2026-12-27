@@ -72,7 +72,7 @@ function MatchdayGroup({ matchday, fixtures, audience }: { matchday: number; fix
         <span className="ml-auto text-[10px] font-semibold text-slate-400">{fixtures.length} {fixtures.length === 1 ? "FIXTURE" : "FIXTURES"}</span>
       </div>
       <div className="grid gap-3 lg:grid-cols-2">
-        {fixtures.map((fixture) => <div key={fixture.id}><FixtureCard fixture={fixture} />{audience === "player" ? <Link href={`/tournament-player/match/${fixture.id}`} className="mt-2 block rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-center text-xs font-bold text-yellow-200 transition hover:border-yellow-400/30">View Match Details / Matchups / Result</Link> : null}</div>)}
+        {fixtures.map((fixture) => <div key={fixture.id}><FixtureCard fixture={fixture} />{audience === "player" ? {fixture.status === "COMPLETED" ? <Link href={`/tournament-player/match/${fixture.id}`} className="mt-2 block rounded-xl border border-emerald-400/20 bg-emerald-400/[.07] px-4 py-3 text-center text-xs font-black text-emerald-200 transition hover:border-emerald-400/50">View Completed Match Details</Link> : null} : null}</div>)}
       </div>
     </section>
   );
@@ -335,14 +335,6 @@ export default function TournamentViewer({ audience = "public" }: { audience?: "
           ))}</div> : <p className="text-sm text-slate-400">Candidates will appear as standings become available.</p>}
         </section>
 
-        <section className="mb-8">
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-            <div><p className="text-xs font-bold tracking-widest text-yellow-300">MEET THE TEAMS</p><h2 className="mt-1 text-2xl font-black sm:text-3xl">Teams & Official Squads</h2><p className="mt-2 text-sm text-slate-400">Explore every team, its badge and announced squad. Captains are marked with a C badge.</p></div>
-            <span className="rounded-full border border-yellow-400/20 bg-yellow-400/5 px-4 py-2 text-xs font-bold text-yellow-200">{teams.length} TEAMS</span>
-          </div>
-          {loading ? <p className="text-slate-400">Loading teams and squads…</p> : teams.length ? <div className="grid gap-5 lg:grid-cols-2">{teams.map((team, index) => <SquadCard key={team.id} team={team} index={index} />)}</div> : <p className="rounded-2xl border border-white/10 bg-[#0c111c] p-5 text-slate-400">Team information will appear here once published.</p>}
-        </section>
-
         <section className="mb-8 rounded-3xl border border-white/10 bg-[#0c111c] p-5 sm:p-7">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div><p className="text-xs font-bold tracking-widest text-yellow-300">HOME & AWAY FIXTURES</p><h2 className="mt-1 text-2xl font-black sm:text-3xl">League Fixtures</h2><p className="mt-2 text-sm text-slate-400">Each team plays every other team twice, home and away.</p></div>
@@ -355,6 +347,15 @@ export default function TournamentViewer({ audience = "public" }: { audience?: "
             return dayFixtures.length ? <MatchdayGroup key={matchday} matchday={matchday} fixtures={dayFixtures} audience={audience} /> : null;
           })}</div> : <p className="text-slate-400">Fixture schedule is coming soon.</p>}
         </section>
+
+        <section className="mb-8">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div><p className="text-xs font-bold tracking-widest text-yellow-300">MEET THE TEAMS</p><h2 className="mt-1 text-2xl font-black sm:text-3xl">Teams & Official Squads</h2><p className="mt-2 text-sm text-slate-400">Explore every team, its badge and announced squad. Captains are marked with a C badge.</p></div>
+            <span className="rounded-full border border-yellow-400/20 bg-yellow-400/5 px-4 py-2 text-xs font-bold text-yellow-200">{teams.length} TEAMS</span>
+          </div>
+          {loading ? <p className="text-slate-400">Loading teams and squads…</p> : teams.length ? <div className="grid gap-5 lg:grid-cols-2">{teams.map((team, index) => <SquadCard key={team.id} team={team} index={index} />)}</div> : <p className="rounded-2xl border border-white/10 bg-[#0c111c] p-5 text-slate-400">Team information will appear here once published.</p>}
+        </section>
+
 
         {finalFixtures.length ? <section className="mb-8 rounded-3xl border border-yellow-400/20 bg-gradient-to-br from-[#211b0c] to-[#0c111c] p-5 sm:p-7">
           <p className="text-xs font-black tracking-widest text-yellow-300">CHAMPIONSHIP DECIDER</p><h2 className="mb-5 mt-1 text-2xl font-black">The Final</h2><div className="grid gap-3 md:grid-cols-2">{finalFixtures.map((fixture) => <FixtureCard key={fixture.id} fixture={fixture} />)}</div>
