@@ -9,7 +9,7 @@ const API = "https://thrill-seekers-backend-production.up.railway.app";
 type Team = { id: number; teamName: string; slug: string; logoPath: string; roster: string[] };
 type Game = { homePlayer?: string; awayPlayer?: string; result: "HOME_WIN" | "AWAY_WIN" | "DRAW" | "PENDING"; homeScore?: number | null; awayScore?: number | null };
 type Fixture = {
-  id: number; fixtureNumber: number; round: number; fixtureDate: string | null; fixtureTime?: string | null;
+  id: number; fixtureNumber: number; round: number; fixtureDate: string | null;
   isFinal: boolean; homeTeamId: number; awayTeamId: number; homeTeam: Team; awayTeam: Team;
   games: Game[]; status: string; matchOpen?: boolean; matchmakingSaved?: boolean; matchmakingPublished?: boolean; homeSquadSubmitted?: boolean; awaySquadSubmitted?: boolean; homeSquad?: string[]; awaySquad?: string[]; manOfTheMatch?: string | null;
 };
@@ -61,37 +61,7 @@ function FixtureCard({ fixture }: { fixture: Fixture }) {
   );
 }
 
-function SquadSubmission({ fixture, token, onSubmitted }: { fixture: Fixture; token: string; onSubmitted: () => void }) {
-  const [teamId, setTeamId] = useState(String(fixture.homeTeamId));
-  const [players, setPlayers] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
-  const currentSquad = Number(teamId) === fixture.homeTeamId ? fixture.homeSquad || [] : fixture.awaySquad || [];
-  async function submit() {
-    const list = players.split(/\\r?\\n|,/).map(name => name.trim()).filter(Boolean);
-    if (!list.length) { setNotice("Enter player names, one per line."); return; }
-    setBusy(true); setNotice("");
-    try {
-      const response = await fetch(API + `/tournament/fixtures/${fixture.id}/squad`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ teamId: Number(teamId), players: list }) });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || "Squad submission failed.");
-      setNotice("Squad submitted successfully."); setPlayers(""); onSubmitted();
-    } catch (error) { setNotice(error instanceof Error ? error.message : "Squad submission failed."); }
-    finally { setBusy(false); }
-  }
-  return <div className="mt-3 rounded-xl border border-emerald-400/20 bg-emerald-400/[.04] p-4">
-    <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-black text-emerald-200">SQUAD SUBMISSION OPEN</p><span className="rounded-full bg-emerald-400/10 px-3 py-1 text-[10px] font-bold text-emerald-300">{currentSquad.length ? "SQUAD RECEIVED" : "AWAITING SQUAD"}</span></div>
-    {currentSquad.length ? <p className="mb-3 text-xs text-slate-400">Current submitted squad: {currentSquad.join(", ")}</p> : null}
-    <label className="mb-2 block text-xs font-semibold text-slate-300">Submit for team
-      <select value={teamId} onChange={e => setTeamId(e.target.value)} className="mt-1 w-full rounded-lg border border-white/10 bg-[#080d16] p-2 text-sm"><option value={fixture.homeTeamId}>{fixture.homeTeam.teamName} (Home)</option><option value={fixture.awayTeamId}>{fixture.awayTeam.teamName} (Away)</option></select>
-    </label>
-    <textarea value={players} onChange={e => setPlayers(e.target.value)} rows={5} placeholder="Enter squad player names, one per line (up to 10)." className="w-full rounded-lg border border-white/10 bg-[#080d16] p-3 text-sm text-white placeholder:text-slate-500" />
-    <div className="mt-2 flex flex-wrap items-center justify-between gap-2"><p className="text-[11px] text-slate-500">Players or captains can submit. You can resubmit while the match is open.</p><button type="button" disabled={busy || !token} onClick={submit} className="rounded-lg bg-emerald-400 px-4 py-2 text-xs font-black text-black disabled:opacity-50">{busy ? "Submitting…" : "Submit Squad"}</button></div>
-    {notice ? <p className="mt-2 text-xs text-emerald-200">{notice}</p> : null}
-  </div>;
-}
-
-function MatchdayGroup({ matchday, fixtures, audience, token, onSubmitted }: { matchday: number; fixtures: Fixture[]; audience: "public" | "player"; token: string; onSubmitted: () => void }) {
+function MatchdayGroup({ matchday, fixtures, audience }: { matchday: number; fixtures: Fixture[]; audience: "public" | "player" }) {
   return (
     <section className="overflow-hidden rounded-3xl border border-yellow-400/20 bg-[#101a2c] p-3 sm:p-4">
       <div className="mb-3 flex items-center gap-3 rounded-xl border border-yellow-400/20 bg-yellow-400/[.07] px-4 py-3">
@@ -162,11 +132,9 @@ export default function TournamentViewer({ audience = "public" }: { audience?: "
   const [standings, setStandings] = useState<Standing[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [token, setToken] = useState("");
   const loadTournament = () => fetch(API + "/tournament", { cache: "no-store" }).then(response => { if (!response.ok) throw new Error("Tournament details are unavailable right now."); return response.json(); }).then(data => { setTeams(data.teams || []); setFixtures(data.fixtures || []); setStandings(data.standings || []); });
 
   useEffect(() => {
-    if (audience === "player") setToken(localStorage.getItem("access_token") || "");
     loadTournament().catch((reason) => setError(reason instanceof Error ? reason.message : "Unable to load tournament data.")).finally(() => setLoading(false));
   }, [audience]);
 
@@ -378,7 +346,7 @@ export default function TournamentViewer({ audience = "public" }: { audience?: "
             const dayFixtures = leagueFixtures.filter((fixture) => (fixture.round === 1
               ? Math.ceil(fixture.fixtureNumber / 2)
               : 5 + Math.ceil((fixture.fixtureNumber - 10) / 2)) === matchday).sort((a, b) => a.fixtureNumber - b.fixtureNumber);
-            return dayFixtures.length ? <MatchdayGroup key={matchday} matchday={matchday} fixtures={dayFixtures} audience={audience} token={token} onSubmitted={() => loadTournament().catch(() => setError("Could not refresh tournament data."))} /> : null;
+            return dayFixtures.length ? <MatchdayGroup key={matchday} matchday={matchday} fixtures={dayFixtures} audience={audience} /> : null;
           })}</div> : <p className="text-slate-400">Fixture schedule is coming soon.</p>}
         </section>
 
