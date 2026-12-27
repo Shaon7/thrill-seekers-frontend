@@ -11,7 +11,7 @@ const normalizeLogoPath = (path:string, slug:string) => {
 };
 type Team = { id:number; teamName:string; slug:string; logoPath:string; roster:string[] };
 type Game = { homePlayer:string; awayPlayer:string; result:"HOME_WIN"|"AWAY_WIN"|"DRAW"|"PENDING"; homeScore:number|null; awayScore:number|null };
-type Fixture = { id:number; fixtureNumber:number; round:number; fixtureDate:string|null; isFinal:boolean; homeTeamId:number; awayTeamId:number; homeTeam:Team; awayTeam:Team; games:Game[]; manOfTheMatch:string|null; status:string };
+type Fixture = { id:number; fixtureNumber:number; round:number; fixtureDate:string|null; fixtureTime?:string|null; matchOpen?:boolean; homeSquad?:string[]; awaySquad?:string[]; isFinal:boolean; homeTeamId:number; awayTeamId:number; homeTeam:Team; awayTeam:Team; games:Game[]; manOfTheMatch:string|null; status:string };
 type Row = { team:Team; played:number; wins:number; draws:number; losses:number; points:number; goalsFor:number; goalsAgainst:number; goalDifference:number };
 export default function TournamentPage(){
  const [teams,setTeams]=useState<Team[]>([]),[fixtures,setFixtures]=useState<Fixture[]>([]),[standings,setStandings]=useState<Row[]>([]),[selected,setSelected]=useState<Fixture|null>(null),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
@@ -21,12 +21,12 @@ export default function TournamentPage(){
  const [motm,setMotm]=useState("");
  const [finalHome,setFinalHome]=useState(""),[finalAway,setFinalAway]=useState("");
  const [playerDraft,setPlayerDraft]=useState<Record<number,string>>({});
- const [showAddMatch,setShowAddMatch]=useState(false),[matchHome,setMatchHome]=useState(""),[matchAway,setMatchAway]=useState(""),[matchRound,setMatchRound]=useState("1"),[matchDate,setMatchDate]=useState("");
+ const [showAddMatch,setShowAddMatch]=useState(false),[matchHome,setMatchHome]=useState(""),[matchAway,setMatchAway]=useState(""),[matchRound,setMatchRound]=useState("1"),[matchDate,setMatchDate]=useState(""),[matchTime,setMatchTime]=useState(""),[selectedDate,setSelectedDate]=useState(""),[selectedTime,setSelectedTime]=useState("");
  const token=typeof window!=="undefined"?localStorage.getItem("access_token")||"": "";
  async function load(){setLoading(true);try{const r=await fetch(`${API}/tournament`,{cache:"no-store"});if(!r.ok)throw new Error("Tournament data could not be loaded. Run the SQL migration and retry.");const d=await r.json();setTeams(d.teams||[]);setFixtures(d.fixtures||[]);setStandings(d.standings||[]);setTeamDraft(Object.fromEntries((d.teams||[]).map((t:Team)=>[t.id,{teamName:t.teamName,logoPath:normalizeLogoPath(t.logoPath,t.slug),roster:(t.roster||[]).join("\n")}])) as Record<number,{teamName:string;logoPath:string;roster:string}>);}catch(e){setMessage(e instanceof Error?e.message:"Load failed");}finally{setLoading(false);}}
  useEffect(()=>{setAdmin((localStorage.getItem("userType")||"").toLowerCase()==="superadmin");load();},[]);
  async function send(path:string,method:string,body?:unknown){setBusy(true);setMessage("");try{const r=await fetch(`${API}/tournament${path}`,{method,headers:{"Content-Type":"application/json",...(token?{Authorization:`Bearer ${token}`}:{})},body:body===undefined?undefined:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.message||"Request failed");setMessage("Saved successfully.");await load();return d;}catch(e){setMessage(e instanceof Error?e.message:"Request failed");return null;}finally{setBusy(false);}}
- function openFixture(f:Fixture){setSelected(f);setGames(f.games?.length===7?f.games:Array.from({length:7},()=>({homePlayer:"",awayPlayer:"",result:"PENDING",homeScore:null,awayScore:null})));setMotm(f.manOfTheMatch||"");}
+ function openFixture(f:Fixture){setSelected(f);setGames(f.games?.length===7?f.games:Array.from({length:7},()=>({homePlayer:"",awayPlayer:"",result:"PENDING",homeScore:null,awayScore:null})));setMotm(f.manOfTheMatch||"");setSelectedDate(f.fixtureDate||"");setSelectedTime(f.fixtureTime||"");}
  const gameScore=(f:Fixture)=>[f.games.filter(g=>g.result==="HOME_WIN").length,f.games.filter(g=>g.result==="AWAY_WIN").length];
  async function downloadFixtures(){
   if(!fixtures.length){setMessage("No fixtures available to download.");return;}
@@ -161,26 +161,35 @@ export default function TournamentPage(){
           ? Math.ceil(fixture.fixtureNumber / 2)
           : 5 + Math.ceil((fixture.fixtureNumber - 10) / 2);
         return (
-          <button type="button" key={fixture.id} onClick={() => openFixture(fixture)} className="rounded-2xl border border-white/10 bg-gradient-to-br from-[#121b2d] to-[#080b12] p-4 text-left transition hover:border-yellow-400/30">
-            <div className="mb-3 flex justify-between text-xs text-zinc-500">
-              <span>Matchday {matchday} • Fixture {fixture.fixtureNumber}</span>
-              <span className="rounded-full border border-white/10 px-2 py-1">{fixture.status === "COMPLETED" ? "Completed" : fixture.fixtureDate || "TBA"}</span>
-            </div>
-            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-              <div className="flex flex-col items-center gap-2 text-center">
-                <img src={`/team-logos/${fixture.homeTeam.slug}.jpg`} alt="" className="h-12 w-12 object-contain" onError={event => { event.currentTarget.src = `/team-logos/${fixture.homeTeam.slug}.png`; }} />
-                <span className="text-xs text-blue-300">HOME</span>
-                <span className="font-bold">{fixture.homeTeam.teamName}</span>
+          <div key={fixture.id} className="space-y-2">
+            <button type="button" onClick={() => openFixture(fixture)} className="w-full rounded-2xl border border-white/10 bg-gradient-to-br from-[#121b2d] to-[#080b12] p-4 text-left transition hover:border-yellow-400/30">
+              <div className="mb-3 flex justify-between text-xs text-zinc-500">
+                <span>Matchday {matchday} • Fixture {fixture.fixtureNumber}</span>
+                <span className="rounded-full border border-white/10 px-2 py-1">{fixture.status === "COMPLETED" ? "Completed" : (fixture.fixtureDate || "DATE TBA") + (fixture.fixtureTime ? " • " + fixture.fixtureTime : "")}</span>
               </div>
-              <span className="text-xl font-black text-yellow-300">{fixture.status === "COMPLETED" ? `${homeWins} - ${awayWins}` : "VS"}</span>
-              <div className="flex flex-col items-center gap-2 text-center">
-                <img src={`/team-logos/${fixture.awayTeam.slug}.jpg`} alt="" className="h-12 w-12 object-contain" onError={event => { event.currentTarget.src = `/team-logos/${fixture.awayTeam.slug}.png`; }} />
-                <span className="text-xs text-red-300">AWAY</span>
-                <span className="font-bold">{fixture.awayTeam.teamName}</span>
+              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+                <div className="flex flex-col items-center gap-2 text-center">
+                  <img src={`/team-logos/${fixture.homeTeam.slug}.jpg`} alt="" className="h-12 w-12 object-contain" onError={event => { event.currentTarget.src = `/team-logos/${fixture.homeTeam.slug}.png`; }} />
+                  <span className="text-xs text-blue-300">HOME</span><span className="font-bold">{fixture.homeTeam.teamName}</span>
+                </div>
+                <span className="text-xl font-black text-yellow-300">{fixture.status === "COMPLETED" ? `${homeWins} - ${awayWins}` : "VS"}</span>
+                <div className="flex flex-col items-center gap-2 text-center">
+                  <img src={`/team-logos/${fixture.awayTeam.slug}.jpg`} alt="" className="h-12 w-12 object-contain" onError={event => { event.currentTarget.src = `/team-logos/${fixture.awayTeam.slug}.png`; }} />
+                  <span className="text-xs text-red-300">AWAY</span><span className="font-bold">{fixture.awayTeam.teamName}</span>
+                </div>
               </div>
+              {fixture.manOfTheMatch ? <p className="mt-3 text-xs text-yellow-300">★ MOTM: {fixture.manOfTheMatch}</p> : null}
+            </button>
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-xs">
+              <span className={fixture.matchOpen ? "font-bold text-emerald-300" : "text-zinc-400"}>{fixture.matchOpen ? "SQUAD SUBMISSION OPEN" : fixture.status === "COMPLETED" ? "MATCH COMPLETED" : "NOT STARTED"}</span>
+              {admin && fixture.status !== "COMPLETED" && !fixture.matchOpen ? <button disabled={busy} onClick={() => send(`/fixtures/${fixture.id}/start`,"POST")} className="rounded-lg bg-emerald-400 px-3 py-2 font-black text-black">Start Match / Open Squad Submission</button> : null}
+              {fixture.matchOpen && <span className="text-emerald-200">Home squad: {(fixture.homeSquad||[]).length} • Away squad: {(fixture.awaySquad||[]).length}</span>}
             </div>
-            {fixture.manOfTheMatch ? <p className="mt-3 text-xs text-yellow-300">★ MOTM: {fixture.manOfTheMatch}</p> : null}
-          </button>
+            {admin && ((fixture.homeSquad||[]).length>0 || (fixture.awaySquad||[]).length>0) ? <div className="grid gap-2 sm:grid-cols-2">
+              <div className="rounded-xl border border-blue-400/20 bg-blue-400/[.04] p-3"><p className="mb-2 text-xs font-bold text-blue-200">{fixture.homeTeam.teamName} — Submitted Squad</p><ol className="list-decimal pl-5 text-xs text-zinc-300">{(fixture.homeSquad||[]).map((name,i)=><li key={name+i}>{name}</li>)}</ol></div>
+              <div className="rounded-xl border border-red-400/20 bg-red-400/[.04] p-3"><p className="mb-2 text-xs font-bold text-red-200">{fixture.awayTeam.teamName} — Submitted Squad</p><ol className="list-decimal pl-5 text-xs text-zinc-300">{(fixture.awaySquad||[]).map((name,i)=><li key={name+i}>{name}</li>)}</ol></div>
+            </div> : null}
+          </div>
         );
       })}
     </div>
