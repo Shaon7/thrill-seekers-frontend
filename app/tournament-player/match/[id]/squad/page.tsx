@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import Navbar from "../../../../../components/Navbar";
+import Navbar from "../../../../components/Navbar";
 
 const API="https://thrill-seekers-backend-production.up.railway.app";
 type Team={id:number;teamName:string};
