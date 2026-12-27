@@ -212,9 +212,9 @@ export default function TournamentViewer({ audience = "public" }: { audience?: "
       ctx.fillStyle = "#f8fafc";
       ctx.font = "bold 30px Arial";
       ctx.textAlign = "left";
-      ctx.fillText(fixture.homeTeam.teamName, homeTextX, logoY + 45, Math.max(120, centerX - homeTextX - 100));
+      ctx.fillText(fixture.homeTeam.teamName + " (H)", homeTextX, logoY + 45, Math.max(120, centerX - homeTextX - 100));
       ctx.textAlign = "right";
-      ctx.fillText(fixture.awayTeam.teamName, awayTextX, logoY + 45, Math.max(120, awayTextX - centerX - 100));
+      ctx.fillText(fixture.awayTeam.teamName + " (A)", awayTextX, logoY + 45, Math.max(120, awayTextX - centerX - 100));
 
       ctx.fillStyle = "#facc15";
       ctx.font = "900 36px Arial";
