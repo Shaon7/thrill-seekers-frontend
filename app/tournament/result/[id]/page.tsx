@@ -32,8 +32,11 @@ async function downloadResultPoster() {
   const listStartY = teamCardY + teamCardH + 26;
   const rowH = 128;
   const rowGap = 14;
-  const footerH = 96;
-  const height = listStartY + 7 * (rowH + rowGap) + footerH;
+  const rowsTotalH = 7 * rowH + 6 * rowGap;
+  const footerGap = 34;
+  const footerBarH = 76;
+  const bottomPadding = 56;
+  const height = listStartY + rowsTotalH + footerGap + footerBarH + bottomPadding;
 
   const fontSans = '"Inter", "Segoe UI", "Noto Sans Bengali", Arial, sans-serif';
 
@@ -333,21 +336,28 @@ async function downloadResultPoster() {
     ctx.textAlign = "left";
   }
 
-  // Footer
-  const footerY = listStartY + 7 * (rowH + rowGap) + 12;
+  // Footer card with clean bottom spacing
+  const footerY = listStartY + rowsTotalH + footerGap;
+  drawRoundedRect(70, footerY, width - 140, footerBarH, 24);
+  ctx.fillStyle = "#0d1627";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
   ctx.fillStyle = "#94a3b8";
   ctx.font = `700 22px ${fontSans}`;
   ctx.fillText(
     "THS INTRA BID TOURNAMENT • OFFICIAL MATCH RESULT",
-    80,
-    footerY + 34
+    104,
+    footerY + 46
   );
 
   if (motm) {
     ctx.textAlign = "right";
     ctx.fillStyle = "#facc15";
     ctx.font = `800 22px ${fontSans}`;
-    ctx.fillText(`MAN OF THE MATCH: ${motm}`, width - 80, footerY + 34);
+    ctx.fillText(`MAN OF THE MATCH: ${motm}`, width - 104, footerY + 46);
     ctx.textAlign = "left";
   }
 
