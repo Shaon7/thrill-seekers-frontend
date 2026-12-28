@@ -103,16 +103,28 @@ export default function TournamentPage(){
       <p className="mt-1 text-sm text-zinc-400">Double Round Robin • 20 fixtures • All dates TBA until announced</p>
     </div>
     <div className="flex flex-wrap gap-2">
-      <button type="button" onClick={downloadFixtures} disabled={fixtures.length === 0} className="rounded-xl border border-yellow-400/40 px-4 py-2 text-sm font-bold text-yellow-300 disabled:opacity-50">Download Fixtures</button>
-      {admin && (
-        <button type="button" disabled={busy} onClick={() => setShowAddMatch(current => !current)} className="rounded-xl bg-yellow-400 px-4 py-2 text-sm font-bold text-black">
+      <button
+        type="button"
+        onClick={downloadFixtures}
+        disabled={fixtures.length === 0}
+        className="rounded-xl border border-yellow-400/40 px-4 py-2 text-sm font-bold text-yellow-300 disabled:opacity-50"
+      >
+        Download Fixtures
+      </button>
+      {admin ? (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => setShowAddMatch(current => !current)}
+          className="rounded-xl bg-yellow-400 px-4 py-2 text-sm font-bold text-black"
+        >
           {showAddMatch ? "Cancel" : "Add Match"}
         </button>
-      )}
+      ) : null}
     </div>
   </header>
 
-  {admin && showAddMatch ? (
+  {admin && showAddMatch && (
     <div className="mb-5 grid gap-3 rounded-2xl border border-yellow-400/20 bg-black/40 p-4 sm:grid-cols-2">
       <label className="text-sm">Home Team
         <select className="mt-2 w-full rounded-xl bg-zinc-900 p-3" value={matchHome} onChange={event => setMatchHome(event.target.value)}>
@@ -151,7 +163,7 @@ export default function TournamentPage(){
         });
       }} className="rounded-xl bg-yellow-400 px-4 py-3 font-bold text-black sm:col-span-2">Create Match</button>
     </div>
-  ) : null}
+  )}
 
   {loading ? (
     <p className="text-zinc-400">Loading fixtures…</p>
