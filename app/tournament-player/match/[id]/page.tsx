@@ -208,14 +208,14 @@ export default function PlayerMatchDetails(){
   ctx.font = `900 74px ${fontSans}`;
   const scoreY = teamCardY + 108;
 
-  ctx.fillStyle = homeWins > awayWins ? "#10b981" : "#f8fafc";
-  ctx.fillText(String(homeWins), width / 2 - 115, scoreY);
+  ctx.fillStyle = hw > aw ? "#10b981" : "#f8fafc";
+  ctx.fillText(String(hw), width / 2 - 115, scoreY);
 
   ctx.fillStyle = "#475569";
   ctx.fillText(":", width / 2, scoreY - 4);
 
-  ctx.fillStyle = awayWins > homeWins ? "#10b981" : "#f8fafc";
-  ctx.fillText(String(awayWins), width / 2 + 115, scoreY);
+  ctx.fillStyle = aw > hw ? "#10b981" : "#f8fafc";
+  ctx.fillText(String(aw), width / 2 + 115, scoreY);
   ctx.textAlign = "left";
 
   // Match rows (reference pill style + special MOTM highlight)
