@@ -72,7 +72,7 @@ function MatchdayGroup({ matchday, fixtures, audience }: { matchday: number; fix
         <span className="ml-auto text-[10px] font-semibold text-slate-400">{fixtures.length} {fixtures.length === 1 ? "FIXTURE" : "FIXTURES"}</span>
       </div>
       <div className="grid gap-3 lg:grid-cols-2">
-        {fixtures.map((fixture) => <div key={fixture.id}><FixtureCard fixture={fixture} />{audience === "player" ? {fixture.status === "COMPLETED" ? <Link href={`/tournament-player/match/${fixture.id}`} className="mt-2 block rounded-xl border border-emerald-400/20 bg-emerald-400/[.07] px-4 py-3 text-center text-xs font-black text-emerald-200 transition hover:border-emerald-400/50">View Completed Match Details</Link> : null} : null}</div>)}
+        {fixtures.map((fixture) => <div key={fixture.id}><FixtureCard fixture={fixture} />{audience === "player" ? (fixture.status === "COMPLETED" ? <Link href={`/tournament-player/match/${fixture.id}`} className="mt-2 block rounded-xl border border-emerald-400/20 bg-emerald-400/[.07] px-4 py-3 text-center text-xs font-black text-emerald-200 transition hover:border-emerald-400/50">View Completed Match Details</Link> : null) : null}</div>)}
       </div>
     </section>
   );
