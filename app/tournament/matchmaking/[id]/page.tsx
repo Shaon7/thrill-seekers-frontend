@@ -7,7 +7,8 @@ import Navbar from "../../../components/Navbar";
 
 const API = "https://thrill-seekers-backend-production.up.railway.app";
 type Team={id:number;teamName:string;roster:string[]};
-type SquadEntry={player:string;category:string;deadline:string};\ntype Game={homePlayer:string;awayPlayer:string;result:"PENDING"|"HOME_WIN"|"AWAY_WIN"|"DRAW";homeScore:number|null;awayScore:number|null};
+type SquadEntry={player:string;category:string;deadline:string};
+type Game={homePlayer:string;awayPlayer:string;result:"PENDING"|"HOME_WIN"|"AWAY_WIN"|"DRAW";homeScore:number|null;awayScore:number|null};
 type Fixture={id:number;fixtureNumber:number;round:number;homeTeam:Team;awayTeam:Team;homeSquad:string[];awaySquad:string[];homeSquadDetails?:SquadEntry[];awaySquadDetails?:SquadEntry[];games:Game[];matchOpen:boolean;matchmakingSaved:boolean;matchmakingPublished:boolean;status:string};
 export default function MatchmakingPage(){
  const params=useParams();const id=String(params.id||"");
