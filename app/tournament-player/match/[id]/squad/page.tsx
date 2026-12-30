@@ -7,7 +7,8 @@ import Navbar from "../../../../components/Navbar";
 
 const API="https://thrill-seekers-backend-production.up.railway.app";
 type Team={id:number;teamName:string;roster:string[]};
-type SquadEntry={player:string;category:string;deadline:string};\ntype Fixture={id:number;fixtureNumber:number;round:number;homeTeamId:number;awayTeamId:number;homeTeam:Team;awayTeam:Team;homeSquadDetails?:SquadEntry[];awaySquadDetails?:SquadEntry[];matchOpen:boolean;matchmakingSaved:boolean;status:string;homeSquadSubmitted:boolean;awaySquadSubmitted:boolean};
+type SquadEntry={player:string;category:string;deadline:string};
+type Fixture={id:number;fixtureNumber:number;round:number;homeTeamId:number;awayTeamId:number;homeTeam:Team;awayTeam:Team;homeSquadDetails?:SquadEntry[];awaySquadDetails?:SquadEntry[];matchOpen:boolean;matchmakingSaved:boolean;status:string;homeSquadSubmitted:boolean;awaySquadSubmitted:boolean};
 export default function PlayerSquadPage(){
  const params=useParams();const id=String(params.id||"");
  const [fixture,setFixture]=useState<Fixture|null>(null),[teamId,setTeamId]=useState(""),[entries,setEntries]=useState<SquadEntry[]>(Array.from({length:7},(_,i)=>({player:"",category:"",deadline:i<3?"11:00 PM":"1:10 AM"}))),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[notice,setNotice]=useState("");
