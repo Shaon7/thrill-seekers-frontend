@@ -111,20 +111,20 @@ export default function TournamentPage(){
       >
         Download Fixtures
       </button>
-      {admin ? (
+      {admin && (
         <button
           type="button"
           disabled={busy}
-          onClick={() => setShowAddMatch(current => !current)}
+          onClick={() => setShowAddMatch(!showAddMatch)}
           className="rounded-xl bg-yellow-400 px-4 py-2 text-sm font-bold text-black"
         >
           {showAddMatch ? "Cancel" : "Add Match"}
         </button>
-      ) : null}
+      )}
     </div>
   </header>
 
-  {admin && showAddMatch && (
+  {showAddMatch && admin && (
     <div className="mb-5 grid gap-3 rounded-2xl border border-yellow-400/20 bg-black/40 p-4 sm:grid-cols-2">
       <label className="text-sm">Home Team
         <select className="mt-2 w-full rounded-xl bg-zinc-900 p-3" value={matchHome} onChange={event => setMatchHome(event.target.value)}>
